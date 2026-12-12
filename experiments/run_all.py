@@ -1,0 +1,18 @@
+"""Run every experiment (or only redraw the figures with --plot). Usage: python -m experiments.run_all [--plot] [--quick]"""
+
+import sys
+
+from experiments import (e1_scalability, e2_quality, e3_sensitivity, e4_zipf, e5_robustness, e6_baselines,
+                         example_map, graphical_abstract)
+from experiments.common import RESULTS, environment
+
+if __name__ == "__main__":
+    plot_only, quick = "--plot" in sys.argv, "--quick" in sys.argv
+    if not plot_only:
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        (RESULTS / "environment.txt").write_text(environment() + "\n")
+    for mod in (e1_scalability, e2_quality, e3_sensitivity, e4_zipf, e5_robustness, e6_baselines):
+        print(f"=== {mod.__name__}", flush=True)
+        mod.plot(None) if plot_only else mod.plot(mod.run(quick))
+    example_map.main(n_videos=50 if quick else 500)
+    graphical_abstract.main()

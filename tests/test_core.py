@@ -113,3 +113,12 @@ def test_greedy_optimal_with_unlimited_capacity():
     X = greedy(inst).X
     assert X.all()                                    # everything fits, every pair has positive gain
     assert np.isclose(evaluate(inst, X).latency_ms, solve(inst).latency_ms)
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_highs_matches_brute_force(seed):
+    inst = tiny(seed, cap_frac=[0.15, 0.3, 0.5][seed % 3])
+    bf, _ = brute_force(inst)
+    m = solve(inst, solver="highs")
+    assert m.status == "optimal" and np.isclose(m.latency_ms, bf, rtol=1e-6, atol=1e-9)
+    assert m.info["bound_latency_ms"] <= m.latency_ms + 1e-6

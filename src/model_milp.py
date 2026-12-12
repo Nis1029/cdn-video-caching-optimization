@@ -40,14 +40,16 @@ class MilpResult:
     info: dict = field(default_factory=dict)
 
 
-def _solver(name: str, time_limit: float | None, msg: bool, warm: bool):
+def _solver(name: str, time_limit: float | None, msg: bool, warm: bool, gap_rel: float):
     if name == "cbc":
-        return pulp.PULP_CBC_CMD(msg=msg, timeLimit=time_limit, gapRel=1e-6, warmStart=warm)
+        return pulp.PULP_CBC_CMD(msg=msg, timeLimit=time_limit, gapRel=gap_rel, warmStart=warm)
+    if name == "highs":  # HiGHS through highspy: used for comparison only (PuLP does not return its duals)
+        return pulp.HiGHS(msg=msg, timeLimit=time_limit, gapRel=gap_rel, threads=1)
     raise ValueError(name)
 
 
 def solve(inst: Instance, relax: bool = False, time_limit: float | None = 300.0, msg: bool = False,
-          warm_start: np.ndarray | None = None, solver: str = "cbc") -> MilpResult:
+          warm_start: np.ndarray | None = None, solver: str = "cbc", gap_rel: float = 1e-6) -> MilpResult:
     """Solve the MILP (relax=False) or its LP relaxation (relax=True)."""
     t0 = time.perf_counter()
     F, N, R = inst.n_videos, inst.n_servers, inst.n_regions
@@ -70,8 +72,13 @@ def solve(inst: Instance, relax: bool = False, time_limit: float | None = 300.0,
         for f in np.flatnonzero(inst.demand[r] > 0):
             lam = inst.demand[r, f]
             ys = []
+            if warm_start is not None and not relax:   # serve (r, f) from the closest server holding f
+                holding = [n for n in srv if warm_start[f, n]]
+                warm_n = min(holding, key=lambda n: inst.d[r, n]) if holding else -1
             for n in srv:
                 y = pulp.LpVariable(f"y_{r}_{f}_{n}", 0, 1)
+                if warm_start is not None and not relax:
+                    y.setInitialValue(1 if n == warm_n else 0)
                 ys.append(y)
                 obj_terms.append((y, OBJ_SCALE * lam * (inst.d0[r] - inst.d[r, n])))
                 prob += y <= x[f][n], f"link_{r}_{f}_{n}"
@@ -83,7 +90,7 @@ def solve(inst: Instance, relax: bool = False, time_limit: float | None = 300.0,
         prob += pulp.lpSum(inst.size[f] * x[f][n] for f in range(F)) <= float(inst.capacity[n]), f"cap_{n}"
 
     t1 = time.perf_counter()
-    prob.solve(_solver(solver, time_limit, msg, warm_start is not None and not relax))
+    prob.solve(_solver(solver, time_limit, msg, warm_start is not None and not relax, gap_rel))
     t2 = time.perf_counter()
 
     L0 = no_cache_latency(inst)
@@ -106,4 +113,6 @@ def solve(inst: Instance, relax: bool = False, time_limit: float | None = 300.0,
         res.X = xv > 0.5
         res.latency_ms = evaluate(inst, res.X).latency_ms
         res.info["solver_latency_ms"] = L0 - pulp.value(prob.objective) / OBJ_SCALE
+        if solver == "highs":  # HiGHS minimizes -savings; its dual bound gives a lower bound on latency
+            res.info["bound_latency_ms"] = L0 + prob.solverModel.getInfo().mip_dual_bound / OBJ_SCALE
     return res

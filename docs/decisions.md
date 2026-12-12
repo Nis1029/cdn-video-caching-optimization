@@ -19,3 +19,37 @@ sizes (knapsack per server) plain ratio greedy has no such guarantee; the paper 
 
 **D5 · 2026-12-13 · Tools: PuLP pinned to 2.9.0 (bundled CBC); paper on Overleaf**
 PuLP 3.x no longer ships CBC. No local LaTeX installation.
+
+**D6 · 2026-12-13 · Real data: TÜİK 2025 population of the 25 largest provinces, Wikipedia coordinates**
+Sources and cross-checks in `data/SOURCES.md`. TÜİK's own bulletin page could not be read automatically; the
+Turkish Wikipedia table cites TÜİK and two values were cross-checked against another page.
+
+**D7 · 2026-12-13 · Latency model and origin**
+RTT = 5 ms + 2 · 1.5 · distance / (200 km/ms). Origin in Frankfurt (major European hub), RTT 33–50 ms from the
+cities; edge servers give 5–25 ms. All parameters are assumptions, stated in the paper. Servers are opened in a fixed
+order (`SERVER_ORDER`): the five cities of the brief, then cities that cover the east and north, then by population.
+
+**D8 · 2026-12-13 · Synthetic demand**
+Zipf(α = 0.8) global popularity with a random rank per video; 30 % of the videos are regional (weight ×0.1 outside
+one home region, out of the 7 official geographical regions); region demand ∝ population. Sizes U[0.5, 4] GB
+(0.1 GB steps); each server stores 5 % of the catalogue by default. Demand normalized to 1, so the objective is the
+mean latency per request in ms.
+
+**D9 · 2026-12-13 · HiGHS added next to CBC; exact optimum only on small instances**
+Measured: CBC proves optimality for |F| = 50 (|N| = 5) in ~60 s and hits 300 s from |F| = 100; HiGHS proves
+|F| = 50 in ~7 s. Neither proves |F| ≥ 100 optimal at a 1e-6 (or 1e-4) relative gap in 300 s, although the LP gap
+is only ~0.4 %: the instance has many near-equivalent knapsack fillings. With a 0.1 % gap tolerance HiGHS stops
+in 8 s (|F| = 100) and 24 s (|F| = 200). So: exact comparisons (E2, E3) use |F| ≤ 50; larger instances use the LP
+bound and a "0.1 %-gap MILP" (labelled as such, never called optimal). CBC stays the solver for the LP relaxation
+and its duals (PuLP does not return HiGHS duals). CBC warm start from greedy did not help (CBC kept its own incumbent).
+
+**D10 · 2026-12-13 · Heuristics**
+Lazy greedy on saving per GB (Minoux's accelerated greedy; exact because the saving function is submodular). SA starts
+from greedy, moves = remove / add / swap with demand-biased video choice; T0 = median |Δ| of probe moves. On the
+|F| = 500 instance SA improved greedy by at most 0.05 %; it is kept as an honest negative result, not tuned further.
+Baselines: popular-everywhere (brief), local-popular (each server caches the top videos of its own nearest regions —
+a stronger, realistic rule added so the comparison is not only against a strawman), random.
+
+**D11 · 2026-12-13 · Experiment runs**
+E1 runs in one process, E2–E6 in a second process at the same time (16-core CPU, solvers single-threaded), so
+runtimes can be slightly inflated; they are used for orders of magnitude only. Time limit 300 s for every MILP run.

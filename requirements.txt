@@ -2,5 +2,6 @@
 numpy==2.5.5
 pandas==3.1.2
 pulp==2.9.0          # 3.x+ no longer bundles CBC
+highspy==1.16.1      # HiGHS MILP solver (comparison, faster proofs)
 matplotlib==3.11.2
 pytest==9.2.0
