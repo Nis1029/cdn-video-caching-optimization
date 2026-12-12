@@ -38,6 +38,7 @@ python -m experiments.e3_sensitivity   :: a single experiment; --quick for a smo
 
 | Script | Question | Outputs |
 |---|---|---|
+| `e0_formulation` | How much tighter is the disaggregated LP relaxation? | `e0_formulation.csv` |
 | `e1_scalability` | Where does exact branch and bound stop being practical? | `e1_scalability.csv`, `e1_scalability.pdf` |
 | `e2_quality` | How far are greedy, SA and the baselines from the optimum / LP bound? | `e2_quality.csv`, `e2_summary.csv`, `e2_quality.pdf` |
 | `e3_sensitivity` | Does the LP shadow price predict the gain of extra disk (LP and MILP)? | `e3_*.csv`, `e3_sensitivity.pdf` |

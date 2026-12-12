@@ -1,0 +1,11 @@
+seed,formulation,lp_ms,opt_ms,opt_status,n_constraints,lp_gap_pct
+0,disaggregated,20.6888,20.8922,optimal,7505,0.973583
+0,aggregated,14.6283,20.8922,optimal,1505,29.9817
+1,disaggregated,18.9499,19.136,optimal,7505,0.972598
+1,aggregated,13.3008,19.136,optimal,1505,30.4932
+2,disaggregated,19.643,19.7542,optimal,7505,0.562599
+2,aggregated,13.9608,19.7542,optimal,1505,29.3271
+3,disaggregated,18.8397,18.9562,optimal,7505,0.614813
+3,aggregated,13.5105,18.9562,optimal,1505,28.728
+4,disaggregated,18.841,18.9609,optimal,7505,0.632358
+4,aggregated,13.3165,18.9609,optimal,1505,29.7687

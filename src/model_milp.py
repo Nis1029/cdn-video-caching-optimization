@@ -49,8 +49,12 @@ def _solver(name: str, time_limit: float | None, msg: bool, warm: bool, gap_rel:
 
 
 def solve(inst: Instance, relax: bool = False, time_limit: float | None = 300.0, msg: bool = False,
-          warm_start: np.ndarray | None = None, solver: str = "cbc", gap_rel: float = 1e-6) -> MilpResult:
-    """Solve the MILP (relax=False) or its LP relaxation (relax=True)."""
+          warm_start: np.ndarray | None = None, solver: str = "cbc", gap_rel: float = 1e-6,
+          aggregated: bool = False) -> MilpResult:
+    """Solve the MILP (relax=False) or its LP relaxation (relax=True).
+
+    aggregated=True replaces the per-region linking constraints y[r,f,n] <= x[f,n] by the weaker
+    sum_r y[r,f,n] <= |R| x[f,n] (same integer solutions, weaker LP relaxation; used only in experiment E0)."""
     t0 = time.perf_counter()
     F, N, R = inst.n_videos, inst.n_servers, inst.n_regions
     useful = inst.d < inst.d0[:, None]                      # (R, N)
@@ -65,6 +69,7 @@ def solve(inst: Instance, relax: bool = False, time_limit: float | None = 300.0,
 
     obj_terms = []
     n_cont = 0
+    agg: dict[tuple[int, int], list] = {}
     for r in range(R):
         srv = np.flatnonzero(useful[r])
         if len(srv) == 0:
@@ -81,11 +86,16 @@ def solve(inst: Instance, relax: bool = False, time_limit: float | None = 300.0,
                     y.setInitialValue(1 if n == warm_n else 0)
                 ys.append(y)
                 obj_terms.append((y, OBJ_SCALE * lam * (inst.d0[r] - inst.d[r, n])))
-                prob += y <= x[f][n], f"link_{r}_{f}_{n}"
+                if aggregated:
+                    agg.setdefault((f, n), []).append(y)
+                else:
+                    prob += y <= x[f][n], f"link_{r}_{f}_{n}"
             n_cont += len(ys)
             if len(ys) > 1:
                 prob += pulp.lpSum(ys) <= 1, f"serve_{r}_{f}"
     prob += pulp.LpAffineExpression(obj_terms)
+    for (f, n), ys in agg.items():
+        prob += pulp.lpSum(ys) <= R * x[f][n], f"link_{f}_{n}"
     for n in range(N):
         prob += pulp.lpSum(inst.size[f] * x[f][n] for f in range(F)) <= float(inst.capacity[n]), f"cap_{n}"
 

@@ -122,3 +122,10 @@ def test_highs_matches_brute_force(seed):
     m = solve(inst, solver="highs")
     assert m.status == "optimal" and np.isclose(m.latency_ms, bf, rtol=1e-6, atol=1e-9)
     assert m.info["bound_latency_ms"] <= m.latency_ms + 1e-6
+
+
+def test_aggregated_formulation_same_optimum_weaker_lp():
+    inst = tiny(3)
+    a, d = solve(inst, aggregated=True), solve(inst)
+    assert np.isclose(a.latency_ms, d.latency_ms)
+    assert solve(inst, relax=True, aggregated=True).latency_ms <= solve(inst, relax=True).latency_ms + 1e-9

@@ -2,7 +2,7 @@
 
 import sys
 
-from experiments import (e1_scalability, e2_quality, e3_sensitivity, e4_zipf, e5_robustness, e6_baselines,
+from experiments import (e0_formulation, e1_scalability, e2_quality, e3_sensitivity, e4_zipf, e5_robustness, e6_baselines,
                          example_map, graphical_abstract)
 from experiments.common import RESULTS, environment
 
@@ -11,7 +11,7 @@ if __name__ == "__main__":
     if not plot_only:
         RESULTS.mkdir(parents=True, exist_ok=True)
         (RESULTS / "environment.txt").write_text(environment() + "\n")
-    for mod in (e1_scalability, e2_quality, e3_sensitivity, e4_zipf, e5_robustness, e6_baselines):
+    for mod in (e0_formulation, e1_scalability, e2_quality, e3_sensitivity, e4_zipf, e5_robustness, e6_baselines):
         print(f"=== {mod.__name__}", flush=True)
         mod.plot(None) if plot_only else mod.plot(mod.run(quick))
     example_map.main(n_videos=50 if quick else 500)
