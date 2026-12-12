@@ -30,7 +30,7 @@ _OUT = Path(os.environ["EXP_OUT"]) if os.environ.get("EXP_OUT") else ROOT   # EX
 RESULTS = _OUT / "results"
 FIGURES = _OUT / "figures"
 TIME_LIMIT = 300.0
-SA_ITERS = 20000
+SA_ITERS = 50000
 
 METHOD_LABEL = {"milp_highs": "MILP (HiGHS)", "milp_highs_g3": "MILP (HiGHS, 0.1% gap)", "milp_cbc": "MILP (CBC)", "lp": "LP bound", "greedy": "Greedy",
                 "sa": "SA", "local": "Local-popular", "popular": "Popular-everywhere", "random": "Random"}

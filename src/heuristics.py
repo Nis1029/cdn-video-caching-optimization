@@ -105,11 +105,12 @@ def _video_cost(inst: Instance, f: int, servers: np.ndarray) -> float:
     return float(inst.demand[:, f] @ lat)
 
 
-def simulated_annealing(inst: Instance, iters: int = 20000, seed: int = 0, X0: np.ndarray | None = None,
-                        t_end_ratio: float = 1e-3, t0_scale: float = 1.0) -> HeuristicResult:
+def simulated_annealing(inst: Instance, iters: int = 50000, seed: int = 0, X0: np.ndarray | None = None,
+                        t_end_ratio: float = 1e-3, t0_scale: float = 0.01) -> HeuristicResult:
     """SA over placements. Moves on a random server n and video f: remove f if stored; otherwise add f if it fits,
-    else swap f with a random stored video on n if that makes it fit. Infeasible moves are rejected (never
-    penalized). Geometric cooling from T0 (median |delta| of random probe moves) to T0 * t_end_ratio.
+    else evict stored videos of n in random order until f fits (swap). Infeasible moves are rejected (never
+    penalized). Geometric cooling from T0 = t0_scale * median |delta| of random probe moves to T0 * t_end_ratio
+    (t0_scale = 0.01 chosen on 5 instances with |F| = 50 against the MILP optimum, see docs/decisions.md D12).
     Returns the best placement seen."""
     t0 = time.perf_counter()
     rng = np.random.default_rng(seed)
@@ -131,12 +132,15 @@ def simulated_annealing(inst: Instance, iters: int = 20000, seed: int = 0, X0: n
             return [(f, n, False)]
         if inst.size[f] <= free[n] + 1e-9:
             return [(f, n, True)]
-        # swap: evict a random stored video that is large enough to make room for f
-        room = np.flatnonzero(X[:, n] & (inst.size >= inst.size[f] - free[n] - 1e-9))
-        if len(room) == 0:
-            return None
-        g = int(room[rng.integers(len(room))])
-        return [(g, n, False), (f, n, True)]
+        # swap: evict stored videos in random order until f fits (one or several)
+        stored = rng.permutation(np.flatnonzero(X[:, n]))
+        move, room = [], free[n]
+        for g in stored:
+            move.append((int(g), n, False))
+            room += inst.size[g]
+            if inst.size[f] <= room + 1e-9:
+                return move + [(f, n, True)]
+        return None
 
     def delta(move) -> tuple[float, dict]:
         new_cost = {}

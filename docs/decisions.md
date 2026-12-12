@@ -53,3 +53,14 @@ a stronger, realistic rule added so the comparison is not only against a strawma
 **D11 · 2026-12-13 · Experiment runs**
 E1 runs in one process, E2–E6 in a second process at the same time (16-core CPU, solvers single-threaded), so
 runtimes can be slightly inflated; they are used for orders of magnitude only. Time limit 300 s for every MILP run.
+
+**D12 · 2026-12-13 · SA tuned once, experiments restarted**
+First SA version (swap = evict one video, T0 = median probe |Δ|) never improved greedy on |F| = 50 instances, where a
+server holds only 2–3 videos and an improvement needs "one large video out, two small ones in". New swap: evict stored
+videos in random order until the new one fits; T0 scaled by 0.01; 50 000 iterations (~1 s). Tuned on seeds 0–4 of the
+|F| = 50, 5 %-capacity setting (mean gap to optimum 1.9 % greedy -> 1.2 % SA), which are also part of E2: a mild
+tuning bias, stated in the paper. All experiments were restarted so every result uses the same SA.
+
+**D13 · 2026-12-13 · Paper compiled on Overleaf, not locally**
+No local LaTeX; downloading a TeX binary was not permitted in the overnight session. `paper/` holds the complete
+source (IEEEtran class is provided by Overleaf); the student compiles it there.
