@@ -1,0 +1,42 @@
+% CSE 413 term project paper (IEEE conference format).
+% Build on Overleaf: upload this folder together with ../figures (or put the figures in paper/figures).
+% Locally: pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\graphicspath{{../figures/}{figures/}}
+\newtheorem{proposition}{Proposition}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+
+\begin{document}
+
+\title{Which Video on Which Edge Server? Exact and Heuristic Content Placement for a Turkish CDN, with Shadow Prices of Disk Capacity}
+
+\author{\IEEEauthorblockN{Nisanur Uysal}
+\IEEEauthorblockA{Department of Computer Engineering, Akdeniz University, Antalya, Turkey}}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/formulation}
+\input{sections/method}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/conclusion}
+\input{sections/ai_usage}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

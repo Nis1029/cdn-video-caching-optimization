@@ -1,0 +1,29 @@
+\section{Introduction}
+
+Video dominates Internet traffic, and video services do not serve every request from one data centre. Content
+delivery networks (CDNs) keep copies of popular videos on \emph{edge cache servers} close to the users
+\cite{nygren2010}. A request that finds its video on a nearby edge server is answered with a short round-trip time;
+otherwise it travels to a distant \emph{origin} server. Edge disks are limited, so the operator must decide
+\emph{which video is stored on which server}. This is a computer engineering problem at the intersection of
+networking and distributed systems, and it is naturally an optimization problem: the decisions are discrete, the
+disks impose capacity constraints, and the goal---low latency for the users---is a demand-weighted sum.
+
+This paper studies the placement problem for a hypothetical CDN in Turkey. User demand comes from the 25 most
+populous provinces (real 2025 population figures), edge servers are located in a subset of these cities, and the
+origin is in Frankfurt. Video popularity is synthetic and follows a Zipf law, the standard model for web and video
+requests \cite{breslau1999,cha2007}.
+
+\textbf{Contributions.}
+\begin{itemize}
+\item We write the problem as a mixed-integer linear program (MILP) in a disaggregated, LP-tight form, show that
+it contains the 0-1 knapsack problem (so it is NP-hard), and explain why the assignment variables may be continuous
+(Section~\ref{sec:formulation}).
+\item We solve it exactly with branch and bound (CBC and HiGHS), bound it with the LP relaxation, and compare a lazy
+greedy algorithm, simulated annealing (SA) and three simple placement rules (Section~\ref{sec:method}).
+\item We use LP duality for sensitivity analysis: the dual of each server's capacity constraint is the latency saved
+by one extra GB of disk in that city. We check this prediction against re-solving the LP and the MILP and show where
+it is exact and where it is only an estimate (experiment E3).
+\item We measure scalability, solution quality, the effect of popularity skew, robustness to estimation errors and
+the value of optimization over simple rules (E1--E6). All code, data and results are public and every number in
+this paper is produced by a script.\footnote{\url{https://github.com/Nis1029/cdn-video-caching-optimization}}
+\end{itemize}

@@ -1,0 +1,60 @@
+\section{Problem Formulation}\label{sec:formulation}
+
+\subsection{Sets, parameters and decision variables}
+$F$ is the set of videos, $s_f$ the size of video $f$ (GB); $N$ the set of edge servers, $C_n$ the disk capacity of
+server $n$ (GB); $R$ the set of user regions (cities). $\lambda_{rf}\ge 0$ is the share of all requests that come from
+region $r$ for video $f$ ($\sum_{r,f}\lambda_{rf}=1$). $d_{rn}$ is the round-trip latency between region $r$ and
+server $n$, and $d_{r0}$ the latency to the origin, which stores every video. Only servers faster than the origin are
+useful, $A_r=\{n\in N: d_{rn}<d_{r0}\}$.
+
+The decisions are $x_{fn}\in\{0,1\}$ (video $f$ is stored on server $n$) and $y_{rfn}\in[0,1]$, $n\in A_r$, the
+fraction of the requests $(r,f)$ served by server $n$; $y_{rf0}$ is the fraction served by the origin.
+
+\subsection{Model}
+\begin{align}
+\min_{x,y}\ & \sum_{r\in R}\sum_{f\in F}\lambda_{rf}\Big(\sum_{n\in A_r} d_{rn}\,y_{rfn}+d_{r0}\,y_{rf0}\Big) \label{eq:obj}\\
+\text{s.t.}\ & \textstyle\sum_{n\in A_r} y_{rfn}+y_{rf0}=1 && \forall r,f \label{eq:serve}\\
+& y_{rfn}\le x_{fn} && \forall r,f,n\in A_r \label{eq:link}\\
+& \textstyle\sum_{f\in F} s_f\,x_{fn}\le C_n && \forall n\in N \label{eq:cap}\\
+& x_{fn}\in\{0,1\},\quad y\ge 0. \label{eq:dom}
+\end{align}
+Because demand is normalized, \eqref{eq:obj} is the mean latency per request in milliseconds.
+Constraint \eqref{eq:serve} serves every request, \eqref{eq:link} allows serving only from a server that stores the
+video, and \eqref{eq:cap} is the disk capacity.
+
+\textbf{Savings form.} Eliminating $y_{rf0}$ with \eqref{eq:serve} gives
+\begin{equation}
+\text{latency} = L_0 - \sum_{r,f}\sum_{n\in A_r} g_{rfn}\,y_{rfn},\qquad g_{rfn}=\lambda_{rf}(d_{r0}-d_{rn})>0,
+\label{eq:savings}
+\end{equation}
+where $L_0=\sum_{r,f}\lambda_{rf}d_{r0}$ is the latency without caching. The implementation maximizes the savings
+subject to $\sum_{n}y_{rfn}\le 1$, \eqref{eq:link}--\eqref{eq:dom}; both forms have the same optimal placements.
+
+\subsection{Properties and problem class}
+\begin{proposition}
+For fixed $x$, an optimal $y$ is integral: each request $(r,f)$ is served entirely by the closest server that stores
+$f$, or by the origin.
+\end{proposition}
+\begin{proof}
+For fixed $x$ the problem separates into one small LP per $(r,f)$: minimize a weighted sum of
+$y_{rfn}$ with weights $d_{rn}$ over $\{y\ge0:\sum y=1,\ y_{rfn}\le x_{fn}\}$. Putting all weight on the
+smallest available $d_{rn}$ is optimal, and that point is integral.
+\end{proof}
+Hence $y$ can be continuous without changing the optimum; only the $|F||N|$ variables $x$ are binary.
+
+\begin{proposition}
+The problem is NP-hard.
+\end{proposition}
+\begin{proof}
+Take one server and one region with $d_{11}<d_{10}$. By \eqref{eq:savings} the problem becomes
+$\max\sum_f \lambda_{1f}(d_{10}-d_{11})x_f$ s.t.\ $\sum_f s_f x_f\le C$, $x\in\{0,1\}^{|F|}$, which is the 0-1 knapsack
+problem with arbitrary non-negative values and weights. Knapsack is NP-hard~\cite{garey1979}.
+\end{proof}
+
+The model is therefore a \emph{mixed-integer linear program} (binary $x$, continuous $y$, linear objective and
+constraints). It has $|F||N|$ binaries and up to $|R||F||N|$ continuous variables.
+
+\textbf{Formulation strength.} Constraint \eqref{eq:link} is written per region (disaggregated). The aggregated
+version $\sum_r y_{rfn}\le |R|\,x_{fn}$ is also valid for the MILP but allows a fractional $x_{fn}$ to ``pay'' for
+many regions at once, which weakens the LP relaxation; with \eqref{eq:link} the remaining LP gap comes mainly from the
+knapsack constraints \eqref{eq:cap}.

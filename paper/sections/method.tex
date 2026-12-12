@@ -1,0 +1,54 @@
+\section{Method}\label{sec:method}
+
+The structure of the problem suggests the methods: a MILP whose LP relaxation is tight (exact branch and bound on
+small and medium instances, bounds and duals from the LP), and a submodular objective (greedy as a fast heuristic).
+
+\subsection{Branch and bound}
+The MILP is built with PuLP and solved with CBC~\cite{forrest2005}, the solver used in the course, and with
+HiGHS~\cite{huangfu2018} for comparison. Both use LP-based branch and bound with cutting planes. A run is called
+\emph{optimal} only if the solver proves a relative gap below $10^{-6}$; runs stopped by the 300\,s time limit are
+reported as ``not proven optimal''. We also run HiGHS with a relative gap tolerance of $10^{-3}$
+(``MILP 0.1\%''): it stops as soon as its solution is \emph{proven} to be within 0.1\% of the optimum.
+Variables $y_{rfn}$ are only created for $\lambda_{rf}>0$ and $n\in A_r$.
+
+\subsection{LP relaxation, duality and shadow prices}
+Relaxing $x_{fn}\in\{0,1\}$ to $0\le x_{fn}\le 1$ gives an LP whose optimal value is a lower bound on the optimal
+latency; the difference to the MILP optimum is the integrality gap. Let $\mu_n\ge 0$ be the dual variable of the
+capacity constraint \eqref{eq:cap} in the savings form. By the KKT conditions (complementary slackness)
+$\mu_n\,(C_n-\sum_f s_f x_{fn})=0$: a server whose disk is not full has $\mu_n=0$. By LP sensitivity
+analysis~\cite{bertsimas1997}, the optimal LP value is a piecewise linear, concave function of $C_n$, and $\mu_n$ is
+its slope as long as the optimal basis does not change. Hence
+\begin{equation}
+\text{latency}_{\text{LP}}(C_n+\delta)\approx\text{latency}_{\text{LP}}(C_n)-\mu_n\,\delta ,
+\label{eq:shadow}
+\end{equation}
+so $\mu_n$ (ms per GB) answers ``how much would one more GB of disk in city $n$ reduce the mean latency?''.
+For the MILP, \eqref{eq:shadow} is only an estimate: the integer optimum changes in steps (a video fits or does not),
+and strong duality does not hold for integer programs. Experiment E3 measures how good the estimate is. The duals
+are read from CBC; a unit test checks them against finite differences of the LP value.
+
+\subsection{Lazy greedy}
+Start with all disks empty and all requests at the origin. Repeatedly add the pair $(f,n)$ with the largest
+\emph{latency saving per GB}, $\Delta(f,n)/s_f$ with
+$\Delta(f,n)=\sum_r\lambda_{rf}\max(0,\ \ell_{rf}-d_{rn})$, where $\ell_{rf}$ is the current latency of request
+$(r,f)$, among the pairs that still fit; update $\ell_{r f}$ and the free space; stop when nothing fits. The saving
+function is submodular, so a pair's ratio can only decrease when other pairs are added. We therefore keep the ratios
+in a priority queue and re-evaluate only the top element (lazy or accelerated greedy~\cite{minoux1978}); a pair that
+no longer fits is dropped for good because free space only shrinks. With equal sizes this greedy would have the
+$1/2$ guarantee of~\cite{fisher1978,shanmugam2013}; with our unequal sizes we claim \emph{no} guarantee and measure
+its gap instead.
+
+\subsection{Simulated annealing}
+SA~\cite{kirkpatrick1983} starts from the greedy placement. A move picks a server $n$ and a video $f$ (half of the
+time uniformly, half of the time in proportion to its demand) and removes $f$ from $n$ if it is stored; otherwise it
+adds $f$ if it fits, or evicts stored videos of $n$ in random order until $f$ fits (swap). Moves that would exceed a
+capacity are never generated, so no penalty weight is needed. The latency change is computed only for the affected
+videos. Metropolis acceptance, geometric cooling from $T_0$ (1\% of the median $|\Delta|$ of 200 random moves) to
+$10^{-3}T_0$ over 50\,000 iterations; the best placement seen is returned.
+
+\subsection{Baselines}
+\emph{Popular-everywhere}: every server stores the globally most requested videos until its disk is full (the rule
+of a cache that ignores where the requests come from). \emph{Local-popular}: each server stores the videos most
+requested by the regions for which it is the closest server; this is a stronger, realistic rule, but servers do not
+coordinate. \emph{Random}: random order per server. Every method's placement is scored by the same evaluator, which
+serves each request from the closest server holding the video, so all numbers are on one scale.

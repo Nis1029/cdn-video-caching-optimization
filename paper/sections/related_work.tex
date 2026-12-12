@@ -1,0 +1,28 @@
+\section{Related Work}
+
+\textbf{Replica and content placement.} Qiu et al.~\cite{qiu2001} placed web server replicas with facility-location
+style models and found that a greedy algorithm performs close to optimal on real topologies. Baev et
+al.~\cite{baev2008} gave approximation algorithms for data placement problems, in which objects are placed on
+capacity-limited caches to minimize access cost; our model has the same structure with a single origin.
+Applegate et al.~\cite{applegate2016} formulated content placement for a large video-on-demand system as a
+mixed-integer program and solved it at scale through its LP relaxation; their model also includes link bandwidth,
+which ours does not.
+Borst et al.~\cite{borst2010} studied distributed (cooperative) caching algorithms for CDNs, and Ioannidis and
+Yeh~\cite{ioannidis2018} adaptive caching networks with optimality guarantees. Paschos et al.~\cite{paschos2018}
+survey caching in communication networks.
+
+\textbf{Submodularity and greedy.} The latency saving of a placement is a monotone submodular set function (a
+facility-location function). For such functions greedy achieves $1-1/e$ under a cardinality
+constraint~\cite{nemhauser1978} and $1/2$ under a matroid constraint~\cite{fisher1978}. Shanmugam et
+al.~\cite{shanmugam2013} used the matroid result for caching helpers with \emph{equal-size} files: one slot per file
+and server gives a partition matroid. With \emph{different} file sizes every server is a knapsack constraint; for a
+single knapsack, constant factors require combining the ratio greedy with the best single element or with partial
+enumeration~\cite{khuller1999,sviridenko2004,leskovec2007}. Lazy evaluation of the greedy (``accelerated greedy'')
+is due to Minoux~\cite{minoux1978}.
+
+\textbf{Popularity.} Request popularity for web objects and user-generated video follows Zipf-like
+laws~\cite{breslau1999,cha2007}, which we use to generate demand.
+
+Compared with these works, this project is small in scale but focuses on what the course asks: a clean formulation,
+a method chosen for its structure, and a critical check of what LP duality does and does not tell about an integer
+problem.

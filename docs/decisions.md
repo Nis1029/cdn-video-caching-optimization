@@ -25,8 +25,8 @@ Sources and cross-checks in `data/SOURCES.md`. TÜİK's own bulletin page could 
 Turkish Wikipedia table cites TÜİK and two values were cross-checked against another page.
 
 **D7 · 2026-12-13 · Latency model and origin**
-RTT = 5 ms + 2 · 1.5 · distance / (200 km/ms). Origin in Frankfurt (major European hub), RTT 33–50 ms from the
-cities; edge servers give 5–25 ms. All parameters are assumptions, stated in the paper. Servers are opened in a fixed
+RTT = 5 ms + 2 · 1.5 · distance / (200 km/ms). Origin in Frankfurt (major European hub), RTT 32–50 ms from the
+cities; edge servers give 5–26 ms. All parameters are assumptions, stated in the paper. Servers are opened in a fixed
 order (`SERVER_ORDER`): the five cities of the brief, then cities that cover the east and north, then by population.
 
 **D8 · 2026-12-13 · Synthetic demand**
