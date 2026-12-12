@@ -1,0 +1,26 @@
+city,lat,lon,population,region
+Istanbul,41.0136,28.9550,15754053,Marmara
+Ankara,39.9289,32.8547,5910320,Central Anatolia
+Izmir,38.4244,27.1322,4504185,Aegean
+Bursa,40.1972,29.0622,3263011,Marmara
+Antalya,36.8869,30.7033,2777677,Mediterranean
+Konya,37.8744,32.4931,2343409,Central Anatolia
+Adana,37.0000,35.3213,2283609,Mediterranean
+Sanliurfa,37.1583,38.7917,2265800,Southeastern Anatolia
+Gaziantep,37.0658,37.3781,2222415,Southeastern Anatolia
+Kocaeli,40.7600,29.9200,2161171,Marmara
+Mersin,36.7944,34.6273,1956428,Mediterranean
+Diyarbakir,37.9100,40.2400,1852356,Southeastern Anatolia
+Hatay,36.2025,36.1606,1577531,Mediterranean
+Manisa,38.6144,27.4292,1477756,Aegean
+Kayseri,38.7225,35.4875,1458991,Central Anatolia
+Samsun,41.2903,36.3336,1392403,Black Sea
+Balikesir,39.6472,27.8881,1284517,Marmara
+Tekirdag,40.9778,27.5153,1208441,Marmara
+Aydin,37.8481,27.8453,1172107,Aegean
+Kahramanmaras,37.5830,36.9330,1146278,Mediterranean
+Sakarya,40.7830,30.4000,1123693,Marmara
+Van,38.4942,43.3800,1112013,Eastern Anatolia
+Mugla,37.2170,28.3670,1099547,Aegean
+Denizli,37.7833,29.0964,1060975,Aegean
+Eskisehir,39.7714,30.5183,927956,Central Anatolia
