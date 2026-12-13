@@ -30,6 +30,10 @@ with 10 (E4, E5) or 5 (E6) seeds. E7: Greedy+ and the warm-started MILP on the i
 the E7 runs were spread over ten parallel processes, which made the solvers about three times slower than in
 E1/E2, so E7 runtimes and time-limited MILP results are compared only with each other.
 
+\textbf{Baselines.} Every method is compared with the latency without caching (all requests served by the
+origin) and with the three placement rules of Section~\ref{sec:method} (popular-everywhere, local-popular,
+random). Quality is measured against the proven MILP optimum where it exists and against the LP bound otherwise.
+
 \textbf{Software and hardware.} Python 3.13, PuLP 2.9 with CBC, highspy 1.16 (HiGHS, one thread); AMD Ryzen 9
 8940HX, 31\,GB RAM, Windows 11. Time limit 300\,s per MILP. Up to three experiment processes ran in parallel, so runtimes are
 indicative (orders of magnitude). One command reproduces all results and figures
