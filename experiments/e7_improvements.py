@@ -195,7 +195,8 @@ def plot(df: pd.DataFrame | None = None):
     axes[2].set_xlabel("videos |F|")
     axes[2].set_ylabel("MILP 0.1% vs. greedy (%)")
     axes[2].set_title("300 s MILP: cold vs. warm start")
-    axes[2].legend(frameon=False, fontsize=5, ncol=2)
+    axes[2].set_ylim(-30, 3e4)                    # empty band above the data for the legend
+    axes[2].legend(frameon=False, fontsize=5, ncol=3, loc="upper left")
     fig.tight_layout()
     save_fig(fig, "e7_improvements.pdf")
 

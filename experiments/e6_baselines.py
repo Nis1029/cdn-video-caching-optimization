@@ -73,7 +73,7 @@ def plot(df: pd.DataFrame | None = None):
         ax.set_xlabel("capacity per server (% of catalogue)")
         ax.set_xscale("log")
         ax.set_xticks([1, 2, 5, 10, 20], ["1", "2", "5", "10", "20"])
-    axes[0].legend(frameon=False, fontsize=6)
+    axes[0].legend(frameon=False, fontsize=6, loc="lower left")
     save_fig(fig, "e6_baselines.pdf")
 
 
