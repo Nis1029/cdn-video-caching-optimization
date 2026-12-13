@@ -162,7 +162,8 @@ the old placement is 6.6\% slower on average (18.9\% in the worst seed), at 25\%
 \emph{true} demand (37.2\% above the reference). Local-popular gets slightly worse with a larger log (26\% to 37\%);
 we think sampling noise makes neighbouring servers store different videos by chance, which reduces duplication, but
 we did not analyse this further. The practical lesson is that the placement should be recomputed when popularity
-changes; greedy is fast enough to do this every few minutes.
+changes; greedy (milliseconds) is fast enough to do this often; the cost of copying videos to the servers, which our
+model ignores, sets the practical limit.
 
 \begin{figure*}[t]
 \centering
@@ -177,4 +178,4 @@ server, greedy reduces the mean latency from 37.67\,ms (no cache) to between 25.
 reduction) and stays within 0.28--0.74\% of the LP bound; SA is at most 0.07 percentage points better. The simple
 rules are 20\% (1\% capacity) to 88\% (20\% capacity) above the LP bound, and random placement 41--126\%. The return
 of extra disk diminishes: going from 1\% to 2\% capacity saves 3.4\,ms, from 10\% to 20\% only 4.1\,ms for ten times
-as much disk; this agrees with the decreasing shadow prices of E3.
+as much disk, as expected from the concavity of the optimal value in the capacity.

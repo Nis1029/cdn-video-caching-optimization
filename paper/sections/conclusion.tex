@@ -21,10 +21,12 @@ access delay; real latencies depend on topology, peering and load. (iii) The mod
 bandwidth and request load, time-varying demand, the cost of copying content to the servers, and chunk-level
 caching. Adding bandwidth constraints would couple the regions and make the assignment variables fractional in
 general. (iv) Exact optima are available only for small catalogues; for larger instances we compare with the LP bound
-or with a MILP proven to be within 0.1\%, so the reported gaps there are upper bounds. (v) The SA parameters were
+or with a MILP run with a 0.1\% tolerance (with ten servers often stopped by the time limit before proving
+it), so the reported gaps there are upper bounds. (v) The SA parameters were
 tuned on five of the small instances that are also used in E2, which favours SA slightly there.
-(vi) Runtimes were measured with up to three experiment processes in parallel and are only indicative.
+(vi) Runtimes were measured with up to three experiment processes in parallel and are only indicative, and the
+MILP solvers were not warm-started with the greedy solution.
 
-\textbf{Future work.} Bandwidth-constrained placement, periodic re-optimization with demand forecasts (E5 suggests
-how often this is needed), and the modified greedy with a provable guarantee for knapsack
+\textbf{Future work.} Bandwidth-constrained placement, periodic re-optimization with demand forecasts (E5 shows
+that it is needed), and the modified greedy with a provable guarantee for knapsack
 constraints~\cite{khuller1999,sviridenko2004}.

@@ -33,6 +33,7 @@ Python 3.11 or newer (results were produced with 3.13.9). On Linux/macOS use `so
 ```bat
 python -m experiments.run_all          :: all experiments (about 2 h; writes results/*.csv and figures/*.pdf)
 python -m experiments.run_all --plot   :: only redraw the figures from the committed CSV files
+python -m experiments.check_reproducibility  :: re-run every method on the stored instances and compare with results/*.csv (about 1.5 h)
 python -m experiments.e3_sensitivity   :: a single experiment; --quick for a smoke test, --plot to redraw
 ```
 
