@@ -26,9 +26,10 @@ $|F|=500$ in 38\,s and $|F|=2000$ in 240\,s. With more servers the problem becom
 1.8\,s for every size.
 
 The time-limited MILP runs do not always return a good solution: the solvers were started without a warm start, and
-at $|N|=20$, $|F|=500$ the best solution found by HiGHS in 300\,s (9.579\,ms) is worse than greedy (9.494\,ms); for
-$|F|\ge 1000$ with $|N|\ge 10$ it is far from useful (e.g.\ 29.87\,ms vs.\ 13.34\,ms for greedy and 37.67\,ms without caching at
-$|N|=10$, $|F|=2000$). In practice the MILP should therefore be warm-started with the greedy solution or used with
+in several runs the best solution found in 300\,s is worse than greedy (CBC at $|N|=5$, $|F|=200$: 18.94 vs.\
+18.87\,ms; HiGHS at $|N|=20$, $|F|=500$: 9.579 vs.\ 9.494\,ms). At $|N|=10$, $|F|=2000$ and at $|N|=20$,
+$|F|\ge 1000$ the 0.1\%-gap run is far from useful (e.g.\ 29.87\,ms vs.\ 13.34\,ms for greedy and 37.67\,ms without
+caching at $|N|=10$, $|F|=2000$). In practice the MILP should therefore be warm-started with the greedy solution or used with
 a gap tolerance on instances of moderate size.
 
 \begin{figure*}[t]
@@ -42,7 +43,7 @@ true gap. Symmetric log scale; bars are means, whiskers min--max.}
 
 \begin{table}[t]
 \centering
-\caption{E2, $|F|=500$: mean latency (ms) and mean gap to the LP bound (\%), 10 seeds. For $|N|=10$ with 2\% and 5\% capacity, 15 of the 20 MILP runs stopped at
+\caption{E2, $|F|=500$: mean latency (ms) and mean gap to the LP bound (\%), 10 seeds. For $|N|=10$ with 2\% and 5\% capacity, 15 of the 20 MILP runs (and 1 of 10 for $|N|=5$, 2\%) stopped at
 the 300\,s limit before proving the 0.1\% gap.}
 \label{tab:e2}
 \setlength{\tabcolsep}{3.5pt}
@@ -52,14 +53,14 @@ the 300\,s limit before proving the 0.1\% gap.}
 capacity & 2\% & 5\% & 10\% & 2\% & 5\% & 10\%\\
 \midrule
 MILP 0.1\% & 22.56 & 17.49 & 13.17 & 19.32 & 13.72 & 9.51\\
- & 0.09 & 0.11 & 0.14 & 0.28 & 0.23 & 0.22\\
+ & 0.09 & 0.11 & 0.13 & 0.28 & 0.22 & 0.22\\
 Greedy & 22.60 & 17.52 & 13.19 & 19.38 & 13.80 & 9.65\\
  & 0.27 & 0.28 & 0.33 & 0.56 & 0.85 & 1.76\\
 SA & 22.59 & 17.52 & 13.19 & 19.37 & 13.80 & 9.65\\
  & 0.25 & 0.24 & 0.31 & 0.51 & 0.82 & 1.68\\
-Local-popular & 28.12 & 24.06 & 20.49 & 27.67 & 23.52 & 19.81\\
+Local-popular & 28.12 & 24.05 & 20.49 & 27.67 & 23.52 & 19.81\\
  & 24.8 & 37.6 & 55.8 & 43.6 & 71.7 & 108.7\\
-Popular-everywh. & 28.62 & 24.64 & 21.17 & 28.39 & 24.30 & 20.74\\
+Popular-everywh. & 28.62 & 24.64 & 21.17 & 28.39 & 24.30 & 20.73\\
  & 27.0 & 40.9 & 60.9 & 47.3 & 77.4 & 118.5\\
 \bottomrule
 \end{tabular}
@@ -76,11 +77,11 @@ point of greedy for knapsack.
 
 The LP relaxation behaves in the same way. Its gap to the optimum is large on the smallest instances (mean 18.7\% for
 $|F|=25$, 2\% capacity) and falls below 1\% as soon as each disk holds several videos ($|F|=50$, 5 and 10\%
-capacity: means 0.72\% and 0.48\%). For $|F|=500$ the LP is therefore an informative bound: the MILP with 0.1\%
+capacity: means 0.71\% and 0.48\%). For $|F|=500$ the LP is therefore an informative bound: the MILP with 0.1\%
 tolerance is within 0.44\% of it in every run, greedy is on average within 0.27--0.33\% with five servers and
 0.56--1.76\% with ten, and SA improves this by less than 0.1 percentage points. The MILP solution was better than
 greedy in every one of the 60 runs with $|F|=500$, but the difference is small (at most 1.5\% on average, at
-$|N|=10$, 10\% capacity) and costs one to five minutes instead of 0.02\,s. With ten servers the MILP did not prove
+$|N|=10$, 10\% capacity) and costs on average 53--267\,s per run instead of at most 0.03\,s. With ten servers the MILP did not prove
 the 0.1\% gap within 300\,s in 15 of the 30 runs (2\% and 5\% capacity).
 
 The simple rules are far worse: popular-everywhere is 27--118\% and local-popular 25--109\% above the LP bound on
@@ -127,7 +128,7 @@ region.}
 
 \textbf{Example (Fig.~\ref{fig:map}).} For one instance with 500 videos the popular-everywhere rule gives
 24.78\,ms per request and the MILP (proven within 0.1\%) 17.47\,ms. Every region gains between 5.6\,ms (İzmir) and
-8.4\,ms (Mersin). The eastern regions remain the slowest (Van: 28.2\,ms) because they are far from all five servers.
+8.3\,ms (Mersin). The eastern regions remain the slowest (Van: 28.2\,ms) because they are far from all five servers.
 
 \begin{figure*}[t]
 \centering
@@ -148,7 +149,7 @@ not far from optimal. With flat popularity, coordination between the servers mat
 \centering
 \includegraphics[width=0.9\textwidth]{e5_robustness.pdf}
 \caption{E5: the placement is computed from an estimate of the demand and evaluated on the true demand; the
-reference is greedy with the true demand ($|F|=500$, $|N|=5$, 10 seeds). Left: estimate from a log of $M$
+reference is greedy with the true demand ($|F|=500$, $|N|=5$, 10 seeds; whiskers min--max). Left: estimate from a log of $M$
 requests. Right: a share of the videos changes popularity after planning.}
 \label{fig:e5}
 \end{figure*}

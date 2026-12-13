@@ -115,6 +115,12 @@ def save_fig(fig, name: str) -> Path:
     return path
 
 
+def mean_minmax(grouped):
+    """Mean of a grouped series and asymmetric min-max whiskers for matplotlib's errorbar(yerr=...)."""
+    mean, lo, hi = grouped.mean(), grouped.min(), grouped.max()
+    return mean, [mean - lo, hi - mean]
+
+
 def setup_style():
     plt.rcParams.update({"font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8, "legend.fontsize": 7,
                          "xtick.labelsize": 7, "ytick.labelsize": 7, "figure.dpi": 150,

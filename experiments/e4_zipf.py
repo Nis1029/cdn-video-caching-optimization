@@ -9,8 +9,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from experiments.common import (METHOD_COLOR, METHOD_LABEL, RESULTS, base_row, parser, run_method, save_fig,
-                                setup_style, write_csv)
+from experiments.common import (METHOD_COLOR, METHOD_LABEL, RESULTS, base_row, mean_minmax, parser, run_method,
+                                save_fig, setup_style, write_csv)
 from src.data import generate_instance
 
 ALPHAS = [0.4, 0.6, 0.8, 1.0, 1.2]
@@ -47,7 +47,8 @@ def plot(df: pd.DataFrame | None = None):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.3))
     for m in ["greedy", "local", "popular", "random"]:
         s = df[df.method == m].groupby("alpha")
-        axes[0].errorbar(s.reduction_pct.mean().index, s.reduction_pct.mean(), yerr=s.reduction_pct.std(),
+        mean, err = mean_minmax(s.reduction_pct)
+        axes[0].errorbar(mean.index, mean, yerr=err,
                          fmt="-o", ms=3, lw=1, capsize=2, color=METHOD_COLOR[m], label=METHOD_LABEL[m])
         axes[1].plot(s.hit_ratio.mean().index, 100 * s.hit_ratio.mean(), "-o", ms=3, lw=1, color=METHOD_COLOR[m],
                      label=METHOD_LABEL[m])
@@ -57,7 +58,8 @@ def plot(df: pd.DataFrame | None = None):
     axes[1].set_ylabel("edge hit ratio (%)")
     for ax in axes:
         ax.set_xlabel(r"Zipf exponent $\alpha$")
-    axes[0].legend(frameon=False)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.07))
     save_fig(fig, "e4_zipf.pdf")
 
 

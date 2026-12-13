@@ -13,7 +13,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from experiments.common import METHOD_COLOR, METHOD_LABEL, RESULTS, parser, save_fig, setup_style, write_csv
+from experiments.common import (METHOD_COLOR, METHOD_LABEL, RESULTS, mean_minmax, parser, save_fig, setup_style,
+                                write_csv)
 from src.data import generate_instance, sample_demand
 from src.evaluate import evaluate, no_cache_latency
 from src.heuristics import greedy, local_popular
@@ -76,7 +77,8 @@ def plot(df: pd.DataFrame | None = None):
                              (axes[1], "drift", "share of videos whose popularity changed")]:
         for m in ("greedy", "local"):
             s = df[(df.kind == kind) & (df.method == m)].groupby("level").regret_pct
-            ax.errorbar(s.mean().index, s.mean(), yerr=s.std(), fmt="-o", ms=3, lw=1, capsize=2,
+            mean, err = mean_minmax(s)
+            ax.errorbar(mean.index, mean, yerr=err, fmt="-o", ms=3, lw=1, capsize=2,
                         color=METHOD_COLOR[m], label=f"{METHOD_LABEL[m]} on estimate")
         ax.set_xlabel(xlabel)
         ax.set_ylabel("latency above plan with true demand (%)")

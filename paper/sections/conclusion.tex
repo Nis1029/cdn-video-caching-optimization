@@ -2,7 +2,7 @@
 
 We modelled video placement on capacity-limited edge servers as a MILP and compared exact, relaxation-based and
 heuristic methods on Turkish cities with synthetic demand. Four findings stand out. (1) The way the linking
-constraints are written matters: the disaggregated form has an LP gap below 1\% on all but the smallest instances,
+constraints are written matters: the disaggregated form has an LP gap below 1\% as soon as each disk holds several videos,
 which makes the LP a useful bound where branch and bound cannot finish. (2) Exact branch and bound is practical only
 for small catalogues (about 50 videos with five servers); with a 0.1\% tolerance HiGHS reaches 500--2000 videos
 with five servers, but not with ten or twenty, and without a warm start a time-limited run can be worse than greedy.

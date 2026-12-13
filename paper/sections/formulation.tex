@@ -13,9 +13,9 @@ fraction of the requests $(r,f)$ served by server $n$; $y_{rf0}$ is the fraction
 \subsection{Model}
 \begin{align}
 \min_{x,y}\ & \sum_{r\in R}\sum_{f\in F}\lambda_{rf}\Big(\sum_{n\in A_r} d_{rn}\,y_{rfn}+d_{r0}\,y_{rf0}\Big) \label{eq:obj}\\
-\text{s.t.}\ & \textstyle\sum_{n\in A_r} y_{rfn}+y_{rf0}=1 && \forall r,f \label{eq:serve}\\
-& y_{rfn}\le x_{fn} && \forall r,f,n\in A_r \label{eq:link}\\
-& \textstyle\sum_{f\in F} s_f\,x_{fn}\le C_n && \forall n\in N \label{eq:cap}\\
+\text{s.t.}\ & \textstyle\sum_{n\in A_r} y_{rfn}+y_{rf0}=1 \quad \forall r,f \label{eq:serve}\\
+& y_{rfn}\le x_{fn} \quad \forall r,f,\ n\in A_r \label{eq:link}\\
+& \textstyle\sum_{f\in F} s_f\,x_{fn}\le C_n \quad \forall n\in N \label{eq:cap}\\
 & x_{fn}\in\{0,1\},\quad y\ge 0. \label{eq:dom}
 \end{align}
 Because demand is normalized, \eqref{eq:obj} is the mean latency per request in milliseconds.
@@ -24,10 +24,10 @@ video, and \eqref{eq:cap} is the disk capacity.
 
 \textbf{Savings form.} Eliminating $y_{rf0}$ with \eqref{eq:serve} gives
 \begin{equation}
-\text{latency} = L_0 - \sum_{r,f}\sum_{n\in A_r} g_{rfn}\,y_{rfn},\qquad g_{rfn}=\lambda_{rf}(d_{r0}-d_{rn})>0,
+\text{latency} = L_0 - \sum_{r,f}\sum_{n\in A_r} g_{rfn}\,y_{rfn},
 \label{eq:savings}
 \end{equation}
-where $L_0=\sum_{r,f}\lambda_{rf}d_{r0}$ is the latency without caching. The implementation maximizes the savings
+with savings $g_{rfn}=\lambda_{rf}(d_{r0}-d_{rn})>0$, where $L_0=\sum_{r,f}\lambda_{rf}d_{r0}$ is the latency without caching. The implementation maximizes the savings
 subject to $\sum_{n}y_{rfn}\le 1$, \eqref{eq:link}--\eqref{eq:dom}; both forms have the same optimal placements.
 
 \subsection{Properties and problem class}
