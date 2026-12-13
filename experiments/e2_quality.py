@@ -97,7 +97,8 @@ def plot(df: pd.DataFrame | None = None):
         ax.set_yscale("symlog", linthresh=1)
         ax.set_ylabel("latency above reference (%)")
         ax.set_title(title)
-    axes[0].legend(frameon=False, ncol=2)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.07))
     fig.text(0.5, -0.06, "capacity per server (% of catalogue size); bars = mean over seeds, whiskers = min-max",
              ha="center", fontsize=6)
     save_fig(fig, "e2_quality.pdf")

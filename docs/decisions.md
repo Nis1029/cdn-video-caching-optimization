@@ -64,3 +64,9 @@ tuning bias, stated in the paper. All experiments were restarted so every result
 **D13 · 2026-12-13 · Paper compiled on Overleaf, not locally**
 No local LaTeX; downloading a TeX binary was not permitted in the overnight session. `paper/` holds the complete
 source (IEEEtran class is provided by Overleaf); the student compiles it there.
+
+**D14 · 2026-12-13 · Parallel runs, MILP without warm start**
+After E2 took longer than planned (N = 10 instances hit the 300 s limit), E3–E6 were started in a third process
+while E1 and E2 were still running; at most three single-threaded solver processes ran at once on the 16-core CPU.
+MILP runs in E1 and E2 are started cold (no greedy warm start is passed; CBC ignored it in an earlier test, so
+it was left out for both solvers), so a time-limited MILP can return a worse solution than greedy. This is reported as a finding, not hidden.

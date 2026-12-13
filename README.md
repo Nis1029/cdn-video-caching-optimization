@@ -58,7 +58,7 @@ jupyter notebook notebooks/demo.ipynb
 ```
 
 Sliders for disk size, Zipf α, number of servers, extra disk in one city and the method (greedy or MILP with 0.1 %
-gap); the map and the shadow prices update after "Run". Needs `pip install jupyter ipywidgets`.
+gap); the map and the shadow prices update after "Run". Jupyter and ipywidgets are included in `requirements.txt`.
 
 ## Repository layout
 

@@ -1,34 +1,40 @@
 # Phases
 
-**Deadline:** see course page (> 24 h left on 2026-12-13) · **Presentation:** week 15 (15 min + live demo)
+**Deadline:** 13 Dec 2026, 23:59 (per brief) · **Presentation:** week 15 (15 min + live demo)
 
-> **Son durum (13 Aralık):** Repo iskeleti, model dokümanı (`docs/model.md`), karar kaydı kuruldu.
-> **Sıradaki:** şehir + gecikme verisi, MILP + brute force testleri.
+> **Son durum (13 Aralık, gece oturumu):** Kod, testler (35), deneyler, demo notebook, graphical abstract ve
+> makale taslağı hazır; her şey GitHub'da. Kararlar ve gerekçeleri: `docs/decisions.md` (D1–D13).
+> **Nisa'nın yapması gerekenler (sabah):**
+> 1. `docs/decisions.md`'yi oku; itiraz ettiğin karar varsa söyle.
+> 2. Makaleyi Overleaf'te derle (`paper/README.md`), sayfa sayısını ve figür yerleşimini kontrol et (≤ 10 sayfa).
+> 3. Makaledeki sayıları `results/*.csv` ile karşılaştır, AI Usage Statement'ı kendi ağzından onayla/düzenle.
+> 4. Demo notebook'u bir kez çalıştır (`notebooks/demo.ipynb`).
 
-## Phase 1 — Setup, data, model (h 0–4)
+## Phase 1 — Setup, data, model
 - [x] Repo skeleton, CLAUDE.md, PHASES.md, docs/
-- [ ] GitHub repository + first push
-- [ ] Pinned `requirements.txt`, README with setup steps
-- [ ] Cities (TÜİK population, coordinates), latency matrix, synthetic Zipf demand (`src/data.py`)
-- [ ] MILP + LP relaxation with duals (`src/model_milp.py`), evaluator (`src/evaluate.py`)
-- [ ] Brute-force tests: MILP == brute force on tiny instances (`tests/`)
+- [x] GitHub repository (public) + pushes
+- [x] Pinned `requirements.txt`, README with setup steps
+- [x] Cities (TÜİK 2025 population, coordinates; `data/SOURCES.md`), latency matrix, synthetic Zipf demand
+- [x] MILP + LP relaxation with duals (CBC), HiGHS option, evaluator, brute force
+- [x] Tests: MILP == brute force (CBC and HiGHS), LP duals == finite differences, heuristics feasible
 
-## Phase 2 — Heuristics (h 4–6)
-- [ ] Greedy (saving per GB), baselines (most popular everywhere, random)
-- [ ] (Optional) simulated annealing
+## Phase 2 — Heuristics
+- [x] Lazy greedy, baselines (popular-everywhere, local-popular, random)
+- [x] Simulated annealing (tuned once, D12)
 
-## Phase 3 — Experiments E1–E6 (h 6–9)
-- [ ] E1 scalability · E2 gaps + LP tightness · E3 capacity sensitivity (dual vs re-solve)
-- [ ] E4 Zipf α · E5 robustness to popularity estimation error · E6 baselines
-- [ ] `experiments/run_all.py`
+## Phase 3 — Experiments
+- [x] E0 formulation strength · E1 scalability · E2 quality · E3 sensitivity · E4 Zipf · E5 robustness · E6 baselines
+- [x] `experiments/run_all.py`, example map
 
-## Phase 4 — Paper (h 9–15), graphical abstract, demo, final check
-- [ ] Paper sections, AI Usage Statement, verified references
-- [ ] Graphical abstract
-- [ ] Demo notebook (change capacity / popularity, re-solve, show placement on a map)
-- [ ] Clean-install test, final numbers checked against CSVs
+## Phase 4 — Paper, graphical abstract, demo
+- [x] Paper source (`paper/`), references verified with Crossref
+- [x] Graphical abstract
+- [x] Demo notebook (executed once without errors)
+- [ ] Compile on Overleaf, check page limit and layout (Nisa)
+- [ ] Final read + submission (Nisa)
 
-## Cut list (if time runs out, in order)
-1. Simulated annealing
-2. E5 robustness → small sub-experiment
-3. Map in the demo → table output
+## Presentation
+- [ ] Slides from paper figures
+- [ ] Demo rehearsal (disk slider, extra GB in Ankara, MILP vs greedy)
+- [ ] Possible questions: Why MILP? Why is y continuous? Why is the LP so tight? What does the dual mean for an
+      integer problem? Why can't branch and bound close the last 0.4 %? Why is greedy so good here?

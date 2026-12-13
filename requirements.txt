@@ -5,3 +5,6 @@ pulp==2.9.0          # 3.x+ no longer bundles CBC
 highspy==1.16.1      # HiGHS MILP solver (comparison, faster proofs)
 matplotlib==3.11.2
 pytest==9.2.0
+# Only for the demo notebook (notebooks/demo.ipynb):
+jupyter==1.1.1
+ipywidgets==8.1.9

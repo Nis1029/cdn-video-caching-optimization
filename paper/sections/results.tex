@@ -1,0 +1,97 @@
+\section{Results}\label{sec:results}
+
+\textbf{Formulation strength (E0).} On five instances with $|F|=50$, $|N|=5$ the LP relaxation of the
+disaggregated model is 0.56--0.97\% below the proven optimum, while the aggregated linking constraint
+($\sum_r y_{rfn}\le|R|x_{fn}$) gives a gap of 28.7--30.5\%. The disaggregated model has five times as many
+constraints (7\,505 vs.\ 1\,505) but is the one used everywhere below; it is also the reason why the LP bound is
+useful for large instances.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{e1_scalability.pdf}
+\caption{E1: runtime vs.\ catalogue size (one instance per point, log scales). Crosses mark runs stopped by the
+300\,s limit. Exact branch and bound stops being practical between 50 and 100 videos; greedy needs less than 0.4\,s
+for every size.}
+\label{fig:e1}
+\end{figure*}
+
+\textbf{Scalability (E1, Fig.~\ref{fig:e1}).} With five servers HiGHS proves optimality for $|F|=50$ in 7.4\,s
+and CBC in 59\,s; at $|F|=100$ both stop at the 300\,s limit. The remaining gap at that point is small (HiGHS:
+incumbent 18.723\,ms, bound 18.717\,ms): the solvers find good solutions quickly but cannot close the last fraction
+of a percent, which is typical for knapsack constraints. Allowing a 0.1\% gap helps a lot: HiGHS then finishes
+$|F|=500$ in 38\,s and $|F|=2000$ in 240\,s. With more servers the problem becomes much harder: at $|N|=10$ the
+0.1\% run finishes only up to $|F|=50$ (138\,s), and at $|N|=20$ only for $|F|=25$. The LP relaxation is solved in
+5.6\,s for $|F|=500$, $|N|=5$ (62\,500 assignment variables) and in 305\,s for $|F|=5000$; at $|N|=20$, $|F|=2000$
+(one million assignment variables) it was not solved within the limit. Greedy takes at most 0.37\,s and SA at most
+1.8\,s for every size.
+
+The time-limited MILP runs do not always return a good solution: the solvers were started without a warm start, and
+at $|N|=20$, $|F|=500$ the best solution found by HiGHS in 300\,s (9.579\,ms) is worse than greedy (9.494\,ms); for
+$|F|\ge 1000$ with $|N|\ge 10$ it is far from useful (e.g.\ 29.87\,ms vs.\ 13.34\,ms for greedy and 37.67\,ms without caching at
+$|N|=10$, $|F|=2000$). In practice the MILP should therefore be warm-started with the greedy solution or used with
+a gap tolerance on instances of moderate size.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{e2_quality.pdf}
+\caption{E2: solution quality, 10 seeds per setting. Left: latency above the proven MILP optimum (for $|F|=50$,
+10\% capacity, only the 6 seeds with a proven optimum). Right: latency above the LP bound, which over-estimates the
+true gap. Symmetric log scale; bars are means, whiskers min--max.}
+\label{fig:e2}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{E2, $|F|=500$: mean latency (ms) and mean gap to the LP bound (\%), 10 seeds.}
+\label{tab:e2}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{$|N|=5$} & \multicolumn{3}{c}{$|N|=10$}\\
+capacity & 2\% & 5\% & 10\% & 2\% & 5\% & 10\%\\
+\midrule
+MILP 0.1\% & 22.56 & 17.49 & 13.17 & 19.32 & 13.72 & 9.51\\
+ & 0.09 & 0.11 & 0.14 & 0.28 & 0.23 & 0.22\\
+Greedy & 22.60 & 17.52 & 13.19 & 19.38 & 13.80 & 9.65\\
+ & 0.27 & 0.28 & 0.33 & 0.56 & 0.85 & 1.76\\
+SA & 22.59 & 17.52 & 13.19 & 19.37 & 13.80 & 9.65\\
+ & 0.25 & 0.24 & 0.31 & 0.51 & 0.82 & 1.68\\
+Local-popular & 28.12 & 24.06 & 20.49 & 27.67 & 23.52 & 19.81\\
+ & 24.8 & 37.6 & 55.8 & 43.6 & 71.7 & 108.7\\
+Popular-everywh. & 28.62 & 24.64 & 21.17 & 28.39 & 24.30 & 20.74\\
+ & 27.0 & 40.9 & 60.9 & 47.3 & 77.4 & 118.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Solution quality (E2, Fig.~\ref{fig:e2}, Table~\ref{tab:e2}).} On the small instances HiGHS proved
+optimality in 56 of 60 runs (the four exceptions are $|F|=50$ with 10\% capacity). Over these 56 instances greedy is
+on average 1.77\% above the optimum (maximum 8.0\%) and SA 1.12\% (maximum 5.2\%); SA improves on greedy in 70\% of
+all E2 runs and is never worse, because it starts from the greedy solution and returns the best solution it has
+seen. Neither heuristic often hits the optimum exactly (greedy in 4, SA in 5 of the 56 cases). The largest gaps occur
+when a server holds only one or two videos ($|F|=25$, where 5\% of the catalogue is about 3\,GB), because then the
+``ratio'' rule can fill a disk with a small video and leave no room for a better large one; this is the classic weak
+point of greedy for knapsack.
+
+The LP relaxation behaves in the same way. Its gap to the optimum is large on the smallest instances (mean 18.7\% for
+$|F|=25$, 2\% capacity) and falls below 1\% as soon as each disk holds several videos ($|F|=50$, 5 and 10\%
+capacity: means 0.72\% and 0.48\%). For $|F|=500$ the LP is therefore an informative bound: the MILP with 0.1\%
+tolerance is within 0.44\% of it in every run, greedy is on average within 0.27--0.33\% with five servers and
+0.56--1.76\% with ten, and SA improves this by less than 0.1 percentage points. The MILP solution was better than
+greedy in every one of the 60 runs with $|F|=500$, but the difference is small (at most 1.5\% on average, at
+$|N|=10$, 10\% capacity) and costs one to five minutes instead of 0.02\,s. With ten servers the MILP did not prove
+the 0.1\% gap within 300\,s in 15 of the 30 runs (2\% and 5\% capacity).
+
+The simple rules are far worse: popular-everywhere is 27--118\% and local-popular 25--109\% above the LP bound on
+average. The gap \emph{grows} with capacity and with the number of servers, because both rules store the same
+popular videos on neighbouring servers, while the optimized placements use the extra space for different videos on
+different servers. Local-popular is better than popular-everywhere only by 0.5--1\,ms: knowing the local demand
+helps little when the servers do not coordinate.
+
+%E3%
+
+%E4%
+
+%E5%
+
+%E6%

@@ -50,7 +50,7 @@ def plot(df: pd.DataFrame | None = None):
     setup_style()
     import matplotlib.pyplot as plt
     df = pd.read_csv(RESULTS / "e1_scalability.csv") if df is None else df
-    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.3), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.5), sharey=True)
     for ax, N in zip(axes, SERVERS):
         sub = df[df.n_servers == N]
         for m in ("milp_highs", "milp_highs_g3", "milp_cbc", "lp", "sa", "greedy"):
@@ -59,20 +59,21 @@ def plot(df: pd.DataFrame | None = None):
             if s.empty:
                 continue
             ax.plot(s.index, s.t, "-o", ms=3, color=METHOD_COLOR[m], label=METHOD_LABEL[m])
-            if m.startswith("milp"):
+            if m.startswith("milp") or m == "lp":
                 hit = s[~s.opt]
                 ax.plot(hit.index, hit.t, "x", ms=7, color="black", zorder=5)
         ax.set_xscale("log")
         ax.set_yscale("log")
-        ax.set_xticks(VIDEOS, [str(v) for v in VIDEOS], rotation=45)
+        ax.set_xticks(VIDEOS, [str(v) if v in (25, 100, 500, 2000) else "" for v in VIDEOS])
         ax.minorticks_off()
         ax.set_title(f"|N| = {N} servers")
         ax.set_xlabel("videos |F|")
         ax.axhline(300, color="grey", lw=0.6, ls=":")
     axes[0].set_ylabel("runtime (s)")
-    axes[0].legend(loc="lower right", frameon=False, fontsize=6)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=6, frameon=False, fontsize=6.5, bbox_to_anchor=(0.5, 1.07))
     axes[0].text(25, 360, "time limit 300 s", fontsize=6, color="grey")
-    fig.text(0.99, -0.02, "x = time limit reached, optimality not proven", ha="right", fontsize=6)
+    fig.text(0.99, -0.07, "x = time limit reached (MILP: optimality not proven; LP: not solved)", ha="right", fontsize=6)
     save_fig(fig, "e1_scalability.pdf")
 
 
