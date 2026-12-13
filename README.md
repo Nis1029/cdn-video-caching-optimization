@@ -70,7 +70,8 @@ src/                        data generation, MILP/LP model (PuLP and direct HiGH
 experiments/                one script per experiment + run_all.py
 tests/                      pytest: MILP == brute force, LP duals == finite differences, heuristic feasibility
 results/, figures/          experiment outputs
-paper/                      IEEE LaTeX source (compile on Overleaf, see paper/README.md)
+paper/                      IEEE LaTeX source + compiled main.pdf (see paper/README.md)
+slides/                     presentation (Beamer source + slides.pdf)
 notebooks/demo.ipynb        live demo for the presentation
 docs/                       model.md, decisions.md (decision log), ai_usage.md (AI usage log)
 ```

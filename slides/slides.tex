@@ -1,0 +1,220 @@
+% CSE 413 term project presentation (15 min + live demo).
+% Build: cd slides && pdflatex slides && pdflatex slides   (figures are read from ../figures/)
+% Every number on these slides is taken from the paper / results/*.csv.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\graphicspath{{../figures/}}
+
+\title{Which Video on Which Edge Server?}
+\subtitle{Exact and heuristic content placement for a Turkish CDN,\\with shadow prices of disk capacity}
+\author{Nisanur Uysal}
+\institute{CSE 413 Optimization Theory and Applications\\Akdeniz University, Fall 2026--2027}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{The problem}
+\small
+\begin{itemize}
+\item Edge cache servers keep popular videos near the users; a miss goes to the distant \textbf{origin}.
+\item Disks are limited $\Rightarrow$ \emph{which video on which server?} Goal: minimize the
+      \textbf{demand-weighted mean latency}.
+\item 25 most populous Turkish provinces (real TÜİK 2025 population, coordinates), origin in Frankfurt,
+      synthetic Zipf demand.
+\end{itemize}
+\centering
+\includegraphics[width=0.85\textwidth]{graphical_abstract.pdf}
+\end{frame}
+
+\begin{frame}{MILP formulation}
+\begin{align*}
+\min\ & \textstyle\sum_{r,f}\lambda_{rf}\big(\sum_{n\in A_r} d_{rn}\,y_{rfn}+d_{r0}\,y_{rf0}\big)\\
+\text{s.t.}\ & \textstyle\sum_{n\in A_r} y_{rfn}+y_{rf0}=1 && \forall r,f \quad\text{(serve every request)}\\
+& y_{rfn}\le x_{fn} && \forall r,f,n \quad\text{(only from a server that stores $f$)}\\
+& \textstyle\sum_{f} s_f\,x_{fn}\le C_n && \forall n \quad\text{(disk capacity)}\\
+& x_{fn}\in\{0,1\},\ y\ge 0
+\end{align*}
+\begin{itemize}
+\item $x$: placement (binary), $y$: assignment (continuous) --- for fixed $x$ an optimal $y$ is integral.
+\item One server, one region $\Rightarrow$ 0-1 knapsack $\Rightarrow$ \textbf{NP-hard}.
+\item Disaggregated linking ($y_{rfn}\le x_{fn}$ per region) instead of $\sum_r y_{rfn}\le |R|x_{fn}$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Methods}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Exact / bounds}
+\begin{itemize}
+\item Branch and bound: CBC (PuLP) and HiGHS, 300\,s limit
+\item ``MILP 0.1\%'': HiGHS with 0.1\% gap tolerance
+\item LP relaxation: lower bound + \textbf{dual of each disk constraint} $\mu_n$ (ms saved per extra GB)
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Heuristics and baselines}
+\begin{itemize}
+\item Lazy greedy: best latency saving \emph{per GB}; Greedy+ adds local search
+\item Simulated annealing, started from greedy
+\item Popular-everywhere, local-popular, random
+\end{itemize}
+\end{columns}
+\vspace{1em}
+Every method's objective is recomputed by one common evaluator. Runs stopped by the time limit are never called
+optimal.
+\end{frame}
+
+\begin{frame}{E0: formulation strength}
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+$|F|=50$, $|N|=5$, 5 seeds & constraints & LP gap to optimum\\
+\midrule
+Aggregated & 1\,505 & 28.7--30.5\%\\
+Disaggregated & 7\,505 & \textbf{0.56--0.97\%}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{1em}
+\begin{itemize}
+\item Five times more constraints, but a very tight LP.
+\item The LP bound is therefore an informative reference on instances branch and bound cannot finish.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{E1: scalability}
+\centering
+\includegraphics[width=0.78\textwidth]{e1_scalability.pdf}
+\small
+\begin{itemize}
+\item Proven optimum ($|N|=5$): HiGHS 7.4\,s, CBC 59\,s at $|F|=50$; both stop at 300\,s from $|F|=100$.
+\item MILP 0.1\%: $|F|=500$ in 38\,s, $|F|=2000$ in 240\,s --- but only $|F|\le50$ with 10 servers.
+\item Greedy $\le 0.37$\,s for every size. Cold-started time-limited MILP can be worse than greedy.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{E2: solution quality}
+\centering
+\includegraphics[width=0.64\textwidth]{e2_quality.pdf}
+\small
+\begin{itemize}
+\item Small instances (56 proven optima): greedy \textbf{1.77\%} above optimum (max 8.0\%), SA 1.12\%.
+\item $|F|=500$: greedy within 0.27--0.33\% ($|N|=5$) and 0.56--1.76\% ($|N|=10$) of the LP bound.
+\item Simple rules: 25--118\% above the LP bound; the gap grows with capacity and servers (no coordination).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{E3: shadow prices of disk capacity}
+\centering
+\includegraphics[width=0.8\textwidth]{e3_sensitivity.pdf}
+\small
+\begin{itemize}
+\item LP duals: \textbf{0.20--0.33\,ms per GB} --- one more GB in a city saves about a quarter of a millisecond.
+\item LP: prediction exact for small changes (within 0.1\% at $+0.25$\,GB in all 15 cases).
+\item MILP: only an estimate --- actual gain 0.33 to 2.16 $\times$ prediction at $+0.25$\,GB; good for
+      \emph{how much}, not for \emph{where}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Why is the dual only approximate for the MILP?}
+\begin{itemize}
+\item Strong duality holds for the LP, not for the integer program.
+\item The integer optimum changes in \textbf{steps}: a video fits or it does not.
+\item Small extra space may store nothing new (gain $\ll \mu_n\delta$) or exactly one more valuable video
+      (gain $\gg \mu_n\delta$).
+\item For a few GB, many steps average out: mean error 44\% at $+0.25$\,GB, 9--10\% at $+2$ and $+4$\,GB.
+\item Larger $\delta$: both LP and MILP gains bend below the line (concavity of the optimal value).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Example placement ($|F|=500$, $|N|=5$, 5\% capacity)}
+\centering
+\includegraphics[width=0.95\textwidth]{example_map.pdf}
+\begin{itemize}
+\item Popular-everywhere 24.78\,ms vs.\ MILP (0.1\%) 17.47\,ms per request.
+\item Every region gains 5.6\,ms (İzmir) to 8.3\,ms (Mersin); Van stays slowest (28.2\,ms).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{E4 / E6: popularity skew and disk size}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{e4_zipf.pdf}
+\small
+\begin{itemize}
+\item $\alpha$ 0.4 $\to$ 1.2: greedy reduction 39.7\% $\to$ 69.5\%.
+\item Skewed demand: simple rules catch up (gap 41\% $\to$ 29\%).
+\end{itemize}
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{e6_baselines.pdf}
+\small
+\begin{itemize}
+\item 1--20\% capacity: 37.67\,ms $\to$ 25.86--9.08\,ms.
+\item Diminishing returns: 1$\to$2\% saves 3.4\,ms, 10$\to$20\% only 4.1\,ms.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{E5: estimated and changing demand}
+\centering
+\includegraphics[width=0.9\textwidth]{e5_robustness.pdf}
+\begin{itemize}
+\item Estimate from $10^3$ requests: 9.0\% slower; $10^4$: 1.5\%; $10^5$: 0.2\%.
+\item Drift hurts more: 10\% of videos change $\Rightarrow$ 6.6\% slower; 50\% $\Rightarrow$ 33.9\%.
+\item Greedy is fast enough to recompute the placement often.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{E7: fixing the weak points}
+\centering
+\includegraphics[width=0.85\textwidth]{e7_improvements.pdf}
+\small
+\begin{itemize}
+\item \textbf{Greedy+} = best of ratio and unit-cost greedy + local search (add, 1-1, 2-1 swaps):
+      1.77\% $\to$ \textbf{1.10\%} above optimum (max 8.0\% $\to$ 4.6\%), SA quality in 6\,ms instead of 2\,s.
+\item \textbf{Warm-started MILP} (direct HiGHS model): cold 300\,s run worse than greedy in 10 of 21 E1 instances
+      (up to 3$\times$); warm start: never worse than Greedy+, better in 11.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusions and limitations}
+\begin{columns}[T]
+\column{0.52\textwidth}
+\textbf{Findings}
+\begin{enumerate}
+\item How linking constraints are written matters (LP gap $<1\%$).
+\item Exact B\&B: about 50 videos; MILP 0.1\%: 500--2000 videos with 5 servers.
+\item Greedy+ in milliseconds, then a warm-started MILP as long as time allows.
+\item Capacity duals: exact for the LP, an average for the MILP.
+\end{enumerate}
+\column{0.46\textwidth}
+\textbf{Limitations}
+\begin{itemize}
+\item Demand, sizes, capacities synthetic
+\item Distance-based latency model
+\item Static: no bandwidth, no copy cost
+\item Runtimes indicative only
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Live demo}
+\centering
+\Large \texttt{notebooks/demo.ipynb}\\[1em]
+\normalsize
+Disk size \quad Zipf $\alpha$ \quad number of servers \quad extra GB in one city \quad greedy vs.\ MILP\\[2em]
+Code, data and results: \url{https://github.com/Nis1029/cdn-video-caching-optimization}
+\end{frame}
+
+\end{document}
