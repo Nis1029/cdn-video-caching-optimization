@@ -16,8 +16,8 @@ Relaxing $x_{fn}\in\{0,1\}$ to $0\le x_{fn}\le 1$ gives an LP whose optimal valu
 latency; the difference to the MILP optimum is the integrality gap. Let $\mu_n\ge 0$ be the dual variable of the
 capacity constraint \eqref{eq:cap} in the savings form. By the KKT conditions (complementary slackness)
 $\mu_n\,(C_n-\sum_f s_f x_{fn})=0$: a server whose disk is not full has $\mu_n=0$. By LP sensitivity
-analysis~\cite{bertsimas1997}, the optimal LP value is a piecewise linear, concave function of $C_n$, and $\mu_n$ is
-its slope as long as the optimal basis does not change. Hence
+analysis~\cite{bertsimas1997}, the optimal LP savings are a piecewise linear, concave function of $C_n$ (so the LP
+latency is convex in $C_n$), and $\mu_n$ is their slope as long as the optimal basis does not change. Hence
 \begin{equation}
 \text{latency}_{\text{LP}}(C_n+\delta)\approx\text{latency}_{\text{LP}}(C_n)-\mu_n\,\delta ,
 \label{eq:shadow}
