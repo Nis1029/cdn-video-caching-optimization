@@ -18,6 +18,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from src.data import Instance
+from src.evaluate import served_latency
 
 
 @dataclass
@@ -65,9 +66,13 @@ def random_placement(inst: Instance, seed: int = 0) -> HeuristicResult:
     return HeuristicResult(X, time.perf_counter() - t0, {})
 
 
-def greedy(inst: Instance) -> HeuristicResult:
-    """Lazy greedy: repeatedly add the (video, server) pair with the largest latency saving per GB that fits."""
+def greedy(inst: Instance, per_gb: bool = True) -> HeuristicResult:
+    """Lazy greedy: repeatedly add the (video, server) pair with the largest latency saving per GB that fits.
+
+    per_gb=False ranks by the absolute saving instead (the "unit-cost" greedy, which prefers large valuable videos);
+    `greedy_plus` combines both."""
     t0 = time.perf_counter()
+    unit = inst.size if per_gb else np.ones(inst.n_videos)
     F, N = inst.n_videos, inst.n_servers
     lam = inst.demand                                           # (R, F)
     cur = np.repeat(inst.d0[:, None], F, axis=1)                # (R, F) current latency of each request
@@ -79,14 +84,14 @@ def greedy(inst: Instance) -> HeuristicResult:
 
     # initial gains for all pairs at once: sum_r lam[r,f] * max(d0[r] - d[r,n], 0)
     g0 = lam.T @ np.maximum(inst.d0[:, None] - inst.d, 0.0)     # (F, N)
-    heap = [(-g0[f, n] / inst.size[f], f, n) for f in range(F) for n in range(N) if g0[f, n] > 0]
+    heap = [(-g0[f, n] / unit[f], f, n) for f in range(F) for n in range(N) if g0[f, n] > 0]
     heapq.heapify(heap)
     evals = 0
     while heap:
         neg, f, n = heapq.heappop(heap)
         if inst.size[f] > free[n] + 1e-9:
             continue                                            # never fits again (free space only shrinks)
-        ratio = gain(f, n) / inst.size[f]
+        ratio = gain(f, n) / unit[f]
         evals += 1
         if ratio <= 0:
             continue
@@ -172,3 +177,109 @@ def simulated_annealing(inst: Instance, iters: int = 50000, seed: int = 0, X0: n
                     best, best_X = total, X.copy()
         T *= cool
     return HeuristicResult(best_X, time.perf_counter() - t0, {"accepted": accepted, "T0": T0})
+
+
+def _best_and_second(inst: Instance, X: np.ndarray):
+    """Per request (r, f): latency of the best holder (origin included), its index (N = origin) and the latency of
+    the second-best holder, i.e. the latency if the best server dropped the video."""
+    R, N = inst.n_regions, inst.n_servers
+    lat = np.where(X[None, :, :], inst.d[:, None, :], np.inf)                   # (R, F, N)
+    lat = np.concatenate([lat, np.broadcast_to(inst.d0[:, None, None], (R, X.shape[0], 1))], axis=2)
+    part = np.argpartition(lat, 1, axis=2)[:, :, :2]
+    l2 = np.take_along_axis(lat, part, axis=2)
+    swap = l2[:, :, 1] < l2[:, :, 0]
+    a1 = np.where(swap, part[:, :, 1], part[:, :, 0])
+    b1 = np.minimum(l2[:, :, 0], l2[:, :, 1])
+    b2 = np.maximum(l2[:, :, 0], l2[:, :, 1])
+    return b1, a1, b2
+
+
+def local_search(inst: Instance, X0: np.ndarray, max_iter: int = 5000, pair_candidates: int = 40,
+                 time_limit: float = 60.0) -> HeuristicResult:
+    """Best-improvement local search on a feasible placement.
+
+    Moves per server n: add a video that fits; swap one stored video for one that fits in the freed space (1-1);
+    swap two stored videos for one (2-1, among the `pair_candidates` stored videos whose removal costs least).
+    The 2-1 and 1-1 moves repair the classic weak point of ratio greedy for knapsacks (a small video blocks a large,
+    more valuable one). Deltas are exact: adding or removing a video only changes the latency of that video's
+    requests. Stops at a local optimum (no improving move), after max_iter moves or after time_limit seconds."""
+    t0 = time.perf_counter()
+    X = np.asarray(X0, dtype=bool).copy()
+    lam, size = inst.demand, inst.size
+    free = inst.capacity - size @ X.astype(float)
+    by_size = np.argsort(size, kind="stable")
+    sizes_sorted = size[by_size]
+    eps = 1e-10                                   # demand sums to 1: deltas are in ms of mean latency
+    moves = {"add": 0, "swap11": 0, "swap21": 0}
+    it = 0
+    for it in range(max_iter):
+        if time.perf_counter() - t0 > time_limit:
+            break
+        b1, a1, b2 = _best_and_second(inst, X)
+        best = (-eps, None)
+        for n in range(inst.n_servers):
+            gain = (lam * np.maximum(b1 - inst.d[:, n][:, None], 0.0)).sum(axis=0)           # (F,) add f on n
+            loss = (lam * np.where(a1 == n, b2 - b1, 0.0)).sum(axis=0)                      # (F,) drop f from n
+            g_sorted = gain[by_size]
+            # pref_idx[k]: position of the largest gain among the k+1 smallest videos (running argmax)
+            at_max = g_sorted >= np.maximum.accumulate(g_sorted)
+            pref_idx = np.maximum.accumulate(np.where(at_max, np.arange(len(g_sorted)), 0))
+
+            def best_fit(room):
+                k = np.searchsorted(sizes_sorted, np.asarray(room) + 1e-9, side="right") - 1
+                ok = k >= 0
+                kk = np.where(ok, k, 0)
+                f = by_size[pref_idx[kk]]
+                return np.where(ok, f, -1), np.where(ok, gain[f], 0.0)
+
+            f, gval = best_fit(free[n])
+            if f >= 0 and -gval < best[0]:
+                best = (-float(gval), ("add", n, [], int(f)))
+            stored = np.flatnonzero(X[:, n])
+            if len(stored) == 0:
+                continue
+            fs, gs = best_fit(free[n] + size[stored])
+            d11 = loss[stored] - gs
+            k = int(np.argmin(d11))
+            if fs[k] >= 0 and d11[k] < best[0]:
+                best = (float(d11[k]), ("swap11", n, [int(stored[k])], int(fs[k])))
+            cand = stored[np.argsort(loss[stored], kind="stable")[:pair_candidates]]
+            if len(cand) >= 2:
+                i, j = np.triu_indices(len(cand), 1)
+                g1, g2 = cand[i], cand[j]
+                fs, gs = best_fit(free[n] + size[g1] + size[g2])
+                d21 = loss[g1] + loss[g2] - gs
+                k = int(np.argmin(d21))
+                if fs[k] >= 0 and d21[k] < best[0]:
+                    best = (float(d21[k]), ("swap21", n, [int(g1[k]), int(g2[k])], int(fs[k])))
+        if best[1] is None:
+            break
+        kind, n, out, f = best[1]
+        for g in out:
+            X[g, n] = False
+            free[n] += size[g]
+        X[f, n] = True
+        free[n] -= size[f]
+        moves[kind] += 1
+    else:
+        it = max_iter
+    return HeuristicResult(X, time.perf_counter() - t0, {"moves": moves, "iterations": it})
+
+
+def greedy_plus(inst: Instance, search: bool = True, **ls_kwargs) -> HeuristicResult:
+    """Best of the ratio greedy and the unit-cost greedy, each followed by local search (search=True).
+
+    For a single knapsack, taking the better of the two greedy solutions is the classic fix that gives a constant
+    factor (Khuller et al. 1999; Leskovec et al. 2007); with one knapsack per server we claim no guarantee and
+    measure the effect instead (experiment E7)."""
+    t0 = time.perf_counter()
+    best_X, best_val, info = None, np.inf, {}
+    for per_gb in (True, False):
+        X = greedy(inst, per_gb=per_gb).X
+        if search:
+            ls = local_search(inst, X, **ls_kwargs)
+            X, info[f"ls_{'ratio' if per_gb else 'unit'}"] = ls.X, ls.info
+        val = float((inst.demand * served_latency(inst, X)).sum())
+        if val < best_val - 1e-15:
+            best_X, best_val, info["start"] = X, val, "ratio" if per_gb else "unit"
+    return HeuristicResult(best_X, time.perf_counter() - t0, info)

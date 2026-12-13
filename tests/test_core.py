@@ -129,3 +129,64 @@ def test_aggregated_formulation_same_optimum_weaker_lp():
     a, d = solve(inst, aggregated=True), solve(inst)
     assert np.isclose(a.latency_ms, d.latency_ms)
     assert solve(inst, relax=True, aggregated=True).latency_ms <= solve(inst, relax=True).latency_ms + 1e-9
+
+
+# ---------- direct HiGHS model, greedy_plus, local search (D15, D16) ----------
+
+from src import model_highs  # noqa: E402
+from src.heuristics import greedy_plus, local_search  # noqa: E402
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_highs_direct_matches_brute_force(seed):
+    inst = tiny(seed)
+    opt, _ = brute_force(inst)
+    res = model_highs.solve(inst)
+    assert res.status == "optimal" and np.isclose(res.latency_ms, opt, atol=1e-7)
+    lp = model_highs.solve(inst, relax=True)
+    assert lp.latency_ms <= opt + 1e-7
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_highs_direct_lp_and_duals_equal_pulp(seed):
+    inst = generate_instance(n_videos=30, n_servers=5, seed=seed)
+    a, b = solve(inst, relax=True), model_highs.solve(inst, relax=True)
+    assert np.isclose(a.latency_ms, b.latency_ms, atol=1e-6)
+    assert np.allclose(a.duals, b.duals, atol=1e-5) and np.all(b.duals >= -1e-9)
+
+
+def test_highs_warm_start_is_never_worse_than_the_start():
+    inst = generate_instance(n_videos=300, n_servers=10, seed=2)
+    g = greedy(inst).X
+    res = model_highs.solve(inst, warm_start=g, time_limit=3.0)
+    assert res.status in ("optimal", "time_limit")
+    assert evaluate(inst, res.X).feasible
+    assert res.latency_ms <= evaluate(inst, g).latency_ms + 1e-9
+
+
+def test_start_vector_is_feasible():
+    inst = generate_instance(n_videos=40, n_servers=5, seed=1)
+    X = greedy(inst).X
+    lp, idx = model_highs.build(inst)
+    v = model_highs.start_vector(inst, X, idx)
+    savings = -(np.asarray(lp.col_cost_) @ v) / model_highs.OBJ_SCALE
+    assert np.isclose(no_cache_latency(inst) - savings, evaluate(inst, X).latency_ms)
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_local_search_feasible_and_monotone(seed):
+    inst = generate_instance(n_videos=60, n_servers=5, cap_frac=0.05, seed=seed)
+    g = greedy(inst).X
+    ls = local_search(inst, g)
+    e0, e1 = evaluate(inst, g), evaluate(inst, ls.X)
+    assert e1.feasible and e1.latency_ms <= e0.latency_ms + 1e-12
+    plus = greedy_plus(inst)
+    assert evaluate(inst, plus.X).feasible and evaluate(inst, plus.X).latency_ms <= e1.latency_ms + 1e-12
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_greedy_plus_never_below_optimum(seed):
+    inst = tiny(seed, cap_frac=0.25)
+    opt, _ = brute_force(inst)
+    assert evaluate(inst, greedy_plus(inst).X).latency_ms >= opt - 1e-9
+    assert evaluate(inst, greedy(inst, per_gb=False).X).feasible
