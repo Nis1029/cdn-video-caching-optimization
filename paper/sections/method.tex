@@ -46,6 +46,18 @@ capacity are never generated, so no penalty weight is needed. The latency change
 videos. Metropolis acceptance, geometric cooling from $T_0$ (1\% of the median $|\Delta|$ of 200 random moves) to
 $10^{-3}T_0$ over 50\,000 iterations; the best placement seen is returned.
 
+\subsection{Greedy+ and a warm-started MILP}
+Two additions address weak points that E1 and E2 revealed (Section~\ref{sec:results}, E7). \emph{Greedy+} runs the
+ratio greedy and a \emph{unit-cost} greedy that ranks pairs by the absolute saving $\Delta(f,n)$, the standard fix
+for a single knapsack~\cite{khuller1999,leskovec2007}, follows each with a best-improvement local search and keeps
+the better result. The local search moves are: add a video that fits; swap one stored video for one that fits in
+the freed space (1-1); swap two stored videos for one (2-1, among the 40 stored videos whose removal costs least).
+Adding or removing a video changes only the latency of that video's requests, so every move is evaluated exactly
+from the best and second-best holder of each request. With one knapsack per server we claim no approximation
+guarantee. Second, the model is also built directly for HiGHS with sparse matrices (instead of PuLP), which lets us
+pass the Greedy+ placement as a starting incumbent; a time-limited run can then never return a solution worse than
+Greedy+. Unit tests check both builders against brute force and against each other (LP value and duals).
+
 \subsection{Baselines}
 \emph{Popular-everywhere}: every server stores the globally most requested videos until its disk is full (the rule
 of a cache that ignores where the requests come from). \emph{Local-popular}: each server stores the videos most

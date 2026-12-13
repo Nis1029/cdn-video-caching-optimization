@@ -5,9 +5,10 @@ heuristic methods on Turkish cities with synthetic demand. Four findings stand o
 constraints are written matters: the disaggregated form has an LP gap below 1\% as soon as each disk holds several videos,
 which makes the LP a useful bound where branch and bound cannot finish. (2) Exact branch and bound is practical only
 for small catalogues (about 50 videos with five servers); with a 0.1\% tolerance HiGHS reaches 500--2000 videos
-with five servers, but not with ten or twenty, and without a warm start a time-limited run can be worse than greedy.
-(3) The lazy greedy algorithm is the method of choice for this model: it runs in milliseconds, is within
-0.3--1.8\% of the LP bound for 500 videos, and SA adds little; simple ``store the most popular videos'' rules lose
+with five servers, but not with ten or twenty, and without a warm start a time-limited run can be worse than greedy;
+starting it from the heuristic solution removes this failure.
+(3) Greedy is the method of choice for this model: it runs in milliseconds, is within 0.3--1.8\% of the LP bound
+for 500 videos, and combining a ratio and a unit-cost greedy with local search matches SA in milliseconds; simple ``store the most popular videos'' rules lose
 20--120\% because neighbouring servers store the same videos. (4) The capacity duals are a sound answer to ``what is
 one more GB of disk worth?'' for the LP, exact for small changes, but for the integer problem they are only an
 average: the real gain of a small disk upgrade can be a third or twice the prediction. Finally, a placement is only
@@ -24,9 +25,9 @@ general. (iv) Exact optima are available only for small catalogues; for larger i
 or with a MILP run with a 0.1\% tolerance (with ten servers often stopped by the time limit before proving
 it), so the reported gaps there are upper bounds. (v) The SA parameters were
 tuned on five of the small instances that are also used in E2, which favours SA slightly there.
-(vi) Runtimes were measured with up to three experiment processes in parallel and are only indicative, and the
-MILP solvers were not warm-started with the greedy solution.
+(vi) Runtimes were measured with up to three (E7: ten) experiment processes in parallel and are only indicative;
+the MILP runs of E1--E6 were not warm-started (E7 shows the effect).
 
 \textbf{Future work.} Bandwidth-constrained placement, periodic re-optimization with demand forecasts (E5 shows
-that it is needed), and the modified greedy with a provable guarantee for knapsack
-constraints~\cite{khuller1999,sviridenko2004}.
+that it is needed), and a greedy with a provable guarantee for one knapsack per server (the partial-enumeration greedy
+of~\cite{khuller1999,sviridenko2004} is known for a single knapsack).

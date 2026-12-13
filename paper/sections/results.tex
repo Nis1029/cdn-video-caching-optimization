@@ -180,3 +180,28 @@ reduction) and stays within 0.28--0.74\% of the LP bound; SA is at most 0.07 per
 rules are 20\% (1\% capacity) to 88\% (20\% capacity) above the LP bound, and random placement 41--126\%. The return
 of extra disk diminishes: going from 1\% to 2\% capacity saves 3.4\,ms, from 10\% to 20\% only 4.1\,ms for ten times
 as much disk, as expected from the concavity of the optimal value in the capacity.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{e7_improvements.pdf}
+\caption{E7: Greedy+ and the warm-started MILP. Left: latency above the proven optimum on the 56 small E2 instances
+(bars: mean, whiskers: min--max). Middle: latency above the LP bound for $|F|=500$ (means over 10 seeds). Right:
+300\,s MILP with 0.1\% tolerance, cold and warm-started with Greedy+, relative to greedy on the E1 grid (symmetric
+log scale; below zero is better than greedy).}
+\label{fig:e7}
+\end{figure*}
+
+\textbf{Improvements (E7, Fig.~\ref{fig:e7}).} On the 56 small instances with a proven optimum, the better of the
+two greedies is on average 1.46\% above the optimum (ratio greedy alone 1.77\%, unit-cost greedy alone 2.52\%), and
+with local search Greedy+ reaches 1.10\% (maximum 4.6\% instead of 8.0\%) and the optimum in 7 cases. This is the
+quality of SA (1.12\%, maximum 5.2\%) at a fraction of the time (6\,ms instead of about 2\,s on average). For
+$|F|=500$ Greedy+ is better than greedy in 56 of 60 runs, but by little (e.g.\ 1.76\% $\to$ 1.65\% above the LP
+bound at $|N|=10$, 10\% capacity); it needs at most 0.21\,s.
+
+The warm start removes the failure of the cold MILP. On the 21 instances of the E1 grid with a MILP run, the cold
+300\,s run returned a solution worse than greedy 10 times, up to three times the greedy latency (e.g.\ 28.17 vs.\
+9.26\,ms at $|N|=20$, $|F|=2000$). Started from Greedy+, the MILP is never worse than Greedy+, better than it in 11
+cases and better than the cold run in 14 (the cold run was slightly better in 3). For $|F|=500$ the warm-started
+MILP proved the 0.1\% gap in 27 of 30 runs with five servers (0.09--0.16\% above the LP bound on average) but in
+none with ten, where it stays 0.34--1.39\% above the bound. In practice: Greedy+ in milliseconds, then a warm-started
+MILP as long as time allows.

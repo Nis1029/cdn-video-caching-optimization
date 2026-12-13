@@ -8,7 +8,9 @@ optimum is below 1\% on instances where each disk holds several videos, compared
 formulation. Branch and bound proves optimality only up to about 50 videos within 300\,s. A lazy greedy algorithm
 that ranks video--server pairs by latency saving per GB runs in milliseconds and is on average 1.8\% above the
 optimum on small instances and within 0.3--1.8\% of the LP bound for 500 videos; simulated annealing improves it
-only slightly. Simple rules that store the most popular videos are 20--120\% above the bound. The dual variables of
+only slightly. Taking the better of the ratio and a unit-cost greedy, followed by local search, reaches the quality
+of simulated annealing (1.1\% above the optimum) in milliseconds, and warm-starting the MILP with it prevents the
+time-limited solver from returning placements worse than greedy. Simple rules that store the most popular videos are 20--120\% above the bound. The dual variables of
 the capacity constraints give the latency saved by one more GB of disk in each city (0.20--0.33\,ms per GB); they
 predict re-solving the LP exactly for small changes, but are only a rough estimate for the integer problem.
 Finally, we measure how much of the benefit is lost when the demand is estimated from a request log or changes
