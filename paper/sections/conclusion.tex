@@ -1,6 +1,18 @@
 \section{Conclusion and Limitations}
 
-%CONCLUSION_SUMMARY%
+We modelled video placement on capacity-limited edge servers as a MILP and compared exact, relaxation-based and
+heuristic methods on Turkish cities with synthetic demand. Four findings stand out. (1) The way the linking
+constraints are written matters: the disaggregated form has an LP gap below 1\% on all but the smallest instances,
+which makes the LP a useful bound where branch and bound cannot finish. (2) Exact branch and bound is practical only
+for small catalogues (about 50 videos with five servers); with a 0.1\% tolerance HiGHS reaches 500--2000 videos
+with five servers, but not with ten or twenty, and without a warm start a time-limited run can be worse than greedy.
+(3) The lazy greedy algorithm is the method of choice for this model: it runs in milliseconds, is within
+0.3--1.8\% of the LP bound for 500 videos, and SA adds little; simple ``store the most popular videos'' rules lose
+20--120\% because neighbouring servers store the same videos. (4) The capacity duals are a sound answer to ``what is
+one more GB of disk worth?'' for the LP, exact for small changes, but for the integer problem they are only an
+average: the real gain of a small disk upgrade can be a third or twice the prediction. Finally, a placement is only
+as good as the demand estimate; drift in popularity costs more than estimation from a moderate request log, so the
+placement should be recomputed regularly.
 
 \textbf{Limitations.} (i) Video popularity, regional preferences, sizes and capacities are synthetic; only the city
 populations and coordinates are real, so the absolute numbers illustrate the method and should not be read as

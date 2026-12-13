@@ -32,7 +32,7 @@ def draw(ax, inst, X, title, vmin, vmax, cities=None):
     for s in inst.servers:
         ax.annotate(s, (by.loc[s, "lon"], by.loc[s, "lat"]), xytext=(3, 3), textcoords="offset points", fontsize=6)
     e = evaluate(inst, X)
-    ax.set_title(f"{title}: {e.latency_ms:.1f} ms/request, hit ratio {100 * e.hit_ratio:.0f}%")
+    ax.set_title(f"{title}\n{e.latency_ms:.1f} ms/request, hit ratio {100 * e.hit_ratio:.0f}%")
     ax.set_aspect(1.25)
     ax.set_xlabel("longitude")
     ax.set_ylabel("latitude")

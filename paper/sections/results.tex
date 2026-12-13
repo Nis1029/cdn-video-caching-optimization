@@ -42,7 +42,8 @@ true gap. Symmetric log scale; bars are means, whiskers min--max.}
 
 \begin{table}[t]
 \centering
-\caption{E2, $|F|=500$: mean latency (ms) and mean gap to the LP bound (\%), 10 seeds.}
+\caption{E2, $|F|=500$: mean latency (ms) and mean gap to the LP bound (\%), 10 seeds. For $|N|=10$ with 2\% and 5\% capacity, 15 of the 20 MILP runs stopped at
+the 300\,s limit before proving the 0.1\% gap.}
 \label{tab:e2}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lrrrrrr}
@@ -88,10 +89,92 @@ popular videos on neighbouring servers, while the optimized placements use the e
 different servers. Local-popular is better than popular-everywhere only by 0.5--1\,ms: knowing the local demand
 helps little when the servers do not coordinate.
 
-%E3%
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{e3_sensitivity.pdf}
+\caption{E3: shadow prices of disk capacity ($|F|=50$, $|N|=5$, 5\% capacity). Left: latency reduction when one
+server gets $\delta$ extra GB, predicted by $\mu_n\delta$ and obtained by re-solving the LP and the MILP. Right: ratio
+of the actual reduction to the prediction for all 15 (seed, server) pairs.}
+\label{fig:e3}
+\end{figure*}
 
-%E4%
+\textbf{Shadow prices (E3, Fig.~\ref{fig:e3}).} The LP duals of the capacity constraints are between 0.20 and
+0.33\,ms per GB: one more GB of disk in one city reduces the mean latency by about a quarter of a millisecond.
+The five servers have similar values (for example 0.200--0.227\,ms/GB for seed 0); Ankara or Istanbul has the
+largest dual in every seed. For the LP the prediction \eqref{eq:shadow} is exact for small changes: re-solving with
+$+0.25$\,GB gives $\mu_n\delta$ within 0.1\% in all 15 cases (73\% of the cases at $+0.5$\,GB).
+For larger $\delta$ the optimal basis changes and the LP value bends away from the line, as concavity predicts; at
+$+16$\,GB the LP gain is on average 18\% smaller than $\mu_n\delta$.
 
-%E5%
+For the MILP the dual is only an estimate. Its mean relative error is 44\% at $+0.25$\,GB, 21--22\% at $+0.5$ and
+$+1$\,GB and 9--10\% at $+2$ and $+4$\,GB. At $+0.25$\,GB the actual gain varies from 0.33 to 2.16 times the
+prediction: an integer solution usually leaves some disk space unused, and a small extra amount may or may not be
+enough to store one more video. For a few GB the average effect of many such steps is close to the dual, and for
+larger $\delta$ both the LP and the MILP gain fall below the line. The ranking of the servers by their dual chose the
+server with the largest MILP gain in none of the three seeds for $\delta\le0.5$\,GB, in two of three for 1 and 2\,GB,
+and in all three for $\delta\ge4$\,GB; since the duals of the servers differ only by a few percent, the dual is a
+good guide to \emph{how much} extra disk is worth, but not to \emph{where} to put a small amount of it. Seven of the
+105 MILP re-solves stopped at the time limit; for these the reported gain is a lower bound.
 
-%E6%
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{example_map.pdf}
+\caption{Example placement ($|F|=500$, $|N|=5$, 5\% capacity, seed 0). Colour: mean latency of each region; lines:
+the server that serves most of the region's cached requests. The optimized placement (right) lowers the latency of every
+region.}
+\label{fig:map}
+\end{figure*}
+
+\textbf{Example (Fig.~\ref{fig:map}).} For one instance with 500 videos the popular-everywhere rule gives
+24.78\,ms per request and the MILP (proven within 0.1\%) 17.47\,ms. Every region gains between 5.6\,ms (İzmir) and
+8.4\,ms (Mersin). The eastern regions remain the slowest (Van: 28.2\,ms) because they are far from all five servers.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{e4_zipf.pdf}
+\caption{E4: effect of the Zipf exponent $\alpha$ ($|F|=500$, $|N|=5$, 5\% capacity, 10 seeds; whiskers min--max).
+Left: latency reduction compared with no caching. Right: share of requests served by an edge server.}
+\label{fig:e4}
+\end{figure*}
+
+\textbf{Popularity skew (E4, Fig.~\ref{fig:e4}).} The more skewed the demand, the more a small cache can do: from
+$\alpha=0.4$ to $\alpha=1.2$ the latency reduction of greedy grows from 39.7\% to 69.5\% and its hit ratio from 56\%
+to 89\%. The simple rules profit even more (local-popular: 15.4\% to 60.9\%), so their distance to the LP bound
+shrinks from 41\% to 29\%: when a few videos get most of the requests, storing the most popular ones everywhere is
+not far from optimal. With flat popularity, coordination between the servers matters most. Greedy stays within
+0.7\% of the LP bound for all $\alpha$ (0.20\% at $\alpha=0.4$, 0.68\% at $\alpha=1.2$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{e5_robustness.pdf}
+\caption{E5: the placement is computed from an estimate of the demand and evaluated on the true demand; the
+reference is greedy with the true demand ($|F|=500$, $|N|=5$, 10 seeds). Left: estimate from a log of $M$
+requests. Right: a share of the videos changes popularity after planning.}
+\label{fig:e5}
+\end{figure*}
+
+\textbf{Estimated and changing demand (E5, Fig.~\ref{fig:e5}).} An optimized placement is only as good as the
+demand estimate. If the demand is estimated from $M=10^3$ requests, the greedy placement is 9.0\% slower than the
+greedy placement for the true demand; with $10^4$ requests the loss is 1.5\% and with $10^5$ requests 0.2\%, for a
+catalogue of 500 videos and 25 regions. Popularity drift hurts more: if 10\% of the videos change their popularity,
+the old placement is 6.6\% slower on average (18.9\% in the worst seed), at 25\% drift 14.7\% and at 50\% drift
+33.9\%. Still, even with 25\% drift the outdated optimized placement is better than local-popular computed with the
+\emph{true} demand (37.2\% above the reference). Local-popular gets slightly worse with a larger log (26\% to 37\%);
+we think sampling noise makes neighbouring servers store different videos by chance, which reduces duplication, but
+we did not analyse this further. The practical lesson is that the placement should be recomputed when popularity
+changes; greedy is fast enough to do this every few minutes.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{e6_baselines.pdf}
+\caption{E6: mean latency (left) and distance to the LP bound (right) for capacities from 1\% to 20\% of the
+catalogue per server ($|F|=500$, $|N|=5$, 5 seeds).}
+\label{fig:e6}
+\end{figure*}
+
+\textbf{Value of optimization (E6, Fig.~\ref{fig:e6}).} Across capacities from 1\% to 20\% of the catalogue per
+server, greedy reduces the mean latency from 37.67\,ms (no cache) to between 25.86\,ms and 9.08\,ms (31--76\%
+reduction) and stays within 0.28--0.74\% of the LP bound; SA is at most 0.07 percentage points better. The simple
+rules are 20\% (1\% capacity) to 88\% (20\% capacity) above the LP bound, and random placement 41--126\%. The return
+of extra disk diminishes: going from 1\% to 2\% capacity saves 3.4\,ms, from 10\% to 20\% only 4.1\,ms for ten times
+as much disk; this agrees with the decreasing shadow prices of E3.

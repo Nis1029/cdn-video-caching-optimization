@@ -79,19 +79,38 @@ def plot(df: pd.DataFrame | None = None):
     setup_style()
     import matplotlib.pyplot as plt
     df = pd.read_csv(RESULTS / "e3_sensitivity.csv") if df is None else df
-    sub = df[df.seed == 0]
-    servers = list(dict.fromkeys(sub.server))
-    fig, axes = plt.subplots(1, len(servers), figsize=(7.2, 1.9), sharey=True)
-    for ax, s in zip(axes, servers):
-        g = sub[sub.server == s].sort_values("delta_gb")
-        ax.plot(g.delta_gb, g.predicted_ms, "--", color="grey", lw=1, label="dual prediction")
-        ax.plot(g.delta_gb, g.lp_actual_ms, "-o", ms=2.5, color="#2e86c1", lw=1, label="LP re-solve")
-        ax.step(g.delta_gb, g.milp_actual_ms, where="post", color="#d35400", lw=1.2, label="MILP re-solve")
-        ax.plot(g.delta_gb, g.milp_actual_ms, "o", ms=2.5, color="#d35400")
-        ax.set_title(f"{s} ($\\mu$={g.dual.iloc[0]:.3f})")
-        ax.set_xlabel("extra disk (GB)")
-    axes[0].set_ylabel("latency reduction (ms)")
-    axes[0].legend(frameon=False, loc="upper left")
+    d = df[df.delta_gb > 0].copy()
+    fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(7.2, 2.4))
+    # left: one server, absolute gains
+    g = d[(d.seed == 0) & (d.server == "Istanbul")].sort_values("delta_gb")
+    ax0.plot(g.delta_gb, g.predicted_ms, "--", color="grey", lw=1, label=r"dual prediction $\mu_n\delta$")
+    ax0.plot(g.delta_gb, g.lp_actual_ms, "-o", ms=3, color="#2e86c1", lw=1, label="LP re-solve")
+    ax0.plot(g.delta_gb, g.milp_actual_ms, ":s", ms=3, color="#d35400", lw=1, label="MILP re-solve")
+    ax0.set_xlabel(r"extra disk $\delta$ (GB)")
+    ax0.set_ylabel("latency reduction (ms)")
+    ax0.set_title(rf"Istanbul, seed 0 ($\mu$ = {g.dual.iloc[0]:.3f} ms/GB)")
+    ax0.legend(frameon=False, loc="upper left")
+    # right: actual / predicted for all seeds and servers
+    rng = np.random.default_rng(0)
+    for col, color, label, off in (("lp_actual_ms", "#2e86c1", "LP", -0.06), ("milp_actual_ms", "#d35400", "MILP", 0.06)):
+        r = d[col] / d.predicted_ms
+        x = d.delta_gb * np.exp(off + rng.uniform(-0.04, 0.04, len(d)))
+        hollow = ((d.milp_status != "optimal") if col == "milp_actual_ms" else pd.Series(False, index=d.index)).to_numpy()
+        x, r = x.to_numpy(), r.to_numpy()
+        ax1.scatter(x[~hollow], r[~hollow], s=6, color=color, alpha=0.6, lw=0)
+        ax1.scatter(x[hollow], r[hollow], s=8, facecolors="none", edgecolors=color, lw=0.6)
+        m = pd.Series(r).groupby(d.delta_gb.to_numpy()).mean()
+        ax1.plot(m.index * np.exp(off), m.values, "-", color=color, lw=1.2, label=f"{label} gain / prediction (mean)")
+    ax1.axhline(1, color="grey", lw=0.6, ls="--")
+    ax1.set_xscale("log")
+    deltas = sorted(d.delta_gb.unique())
+    ax1.set_xticks(deltas, [f"{v:g}" for v in deltas])
+    ax1.minorticks_off()
+    ax1.set_xlabel(r"extra disk $\delta$ (GB, log scale)")
+    ax1.set_ylabel("actual gain / dual prediction")
+    ax1.set_title("all 3 seeds x 5 servers")
+    ax1.legend(frameon=False, loc="upper right")
+    fig.text(0.99, -0.1, "hollow: MILP re-solve stopped at the time limit", ha="right", fontsize=6)
     save_fig(fig, "e3_sensitivity.pdf")
 
 

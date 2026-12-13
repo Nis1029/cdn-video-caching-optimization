@@ -22,3 +22,4 @@ desktop.ini
 # Local secrets / settings
 .env
 .claude/settings.local.json
+overleaf_upload.zip

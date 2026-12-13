@@ -15,4 +15,7 @@ if __name__ == "__main__":
         print(f"=== {mod.__name__}", flush=True)
         mod.plot(None) if plot_only else mod.plot(mod.run(quick))
     example_map.main(n_videos=50 if quick else 500)
-    graphical_abstract.main()
+    if quick:   # the abstract quotes the full-size E2 settings, which --quick does not produce
+        print("skipping graphical_abstract in --quick mode")
+    else:
+        graphical_abstract.main()

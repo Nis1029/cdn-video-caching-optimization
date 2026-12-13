@@ -2,12 +2,15 @@
 
 **Deadline:** 13 Dec 2026, 23:59 (per brief) · **Presentation:** week 15 (15 min + live demo)
 
-> **Son durum (13 Aralık, gece oturumu):** Kod, testler (35), deneyler, demo notebook, graphical abstract ve
-> makale taslağı hazır; her şey GitHub'da. Kararlar ve gerekçeleri: `docs/decisions.md` (D1–D13).
-> **Nisa'nın yapması gerekenler (sabah):**
+> **Son durum (13 Aralık, sabah ~05:30):** Tüm deneyler (E0–E6) tamamlandı, sonuçlar `results/`, şekiller
+> `figures/` altında. Makalenin tüm bölümleri yazıldı (özet, sonuçlar ve sonuç dahil); her sayı CSV'lerden kontrol
+> edildi. Kod, testler (35/35 geçiyor), demo notebook ve graphical abstract hazır; her şey GitHub'da.
+> Kararlar ve gerekçeleri: `docs/decisions.md` (D1–D14).
+> **Nisa'nın yapması gerekenler:**
 > 1. `docs/decisions.md`'yi oku; itiraz ettiğin karar varsa söyle.
-> 2. Makaleyi Overleaf'te derle (`paper/README.md`), sayfa sayısını ve figür yerleşimini kontrol et (≤ 10 sayfa).
-> 3. Makaledeki sayıları `results/*.csv` ile karşılaştır, AI Usage Statement'ı kendi ağzından onayla/düzenle.
+> 2. Makaleyi Overleaf'te derle (`paper/README.md`), sayfa sayısını (≤ 10) ve şekil yerleşimini kontrol et.
+>    Yerel LaTeX yoktu, bu yüzden makale hiç derlenmedi; küçük derleme hataları çıkabilir.
+> 3. Makaledeki sayıları `results/*.csv` ile karşılaştır; AI Usage Statement'ı kendi ağzından onayla/düzenle.
 > 4. Demo notebook'u bir kez çalıştır (`notebooks/demo.ipynb`).
 
 ## Phase 1 — Setup, data, model
