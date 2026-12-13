@@ -26,6 +26,8 @@ def main(n_videos: int = 500, seed: int = 0):
     _, lat_pop, e_pop = draw(axes[0], inst, X_pop, "Popular-everywhere", vmin, vmax)
     sc, lat_opt, e_opt = draw(axes[1], inst, res.X, "MILP (0.1% gap)", vmin, vmax)
     axes[1].set_ylabel("")
+    for ax in axes:                                   # room for the large Istanbul circle at the top
+        ax.set_ylim(35.6, 42.2)
     cb = fig.colorbar(sc, ax=axes, shrink=0.8, pad=0.01)
     cb.set_label("mean latency of region (ms)")
     save_fig(fig, "example_map.pdf")
