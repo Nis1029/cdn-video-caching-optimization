@@ -70,3 +70,19 @@ After E2 took longer than planned (N = 10 instances hit the 300 s limit), E3–E
 while E1 and E2 were still running; at most three single-threaded solver processes ran at once on the 16-core CPU.
 MILP runs in E1 and E2 are started cold (no greedy warm start is passed; CBC ignored it in an earlier test, so
 it was left out for both solvers), so a time-limited MILP can return a worse solution than greedy. This is reported as a finding, not hidden.
+
+**D15 · 2026-12-13 · Second model builder: direct HiGHS (highspy) with warm start**
+Code review found that the weakest result of E1/E2 (a cold, time-limited MILP can be far worse than greedy, e.g.
+29.87 vs 13.34 ms) comes from the tooling, not from the method: PuLP's HiGHS interface accepts no warm start and
+returns no duals, and PuLP builds the model in Python loops. `src/model_highs.py` builds the identical model as a CSR
+matrix with numpy (1000 videos x 10 servers: 0.05 s instead of ~5 s), passes a feasible start with `setSolution` and
+returns HiGHS duals. Unit tests check it against brute force and against the PuLP/CBC LP value and duals. Measured:
+HiGHS's LP solve is not faster than CBC's on this LP (1000 x 10: ~90 s vs ~80 s), so the gain is the warm start and
+the build time, not the LP. The PuLP model stays the reference for E0-E6; nothing already reported was re-run.
+
+**D16 · 2026-12-13 · greedy_plus: best of two greedies + local search, instead of tuning SA further**
+E2 showed greedy's classic knapsack weakness (a small video blocks a larger, more valuable one; up to 8 % above the
+optimum). The standard fix for one knapsack is to take the better of the ratio greedy and the unit-cost greedy
+(Khuller et al. 1999); we add a best-improvement local search (add, 1-1 swap, 2-1 swap, exact deltas because a move
+only changes the latency of the moved videos). With one knapsack per server no approximation guarantee is claimed.
+SA (D10, D12) is kept unchanged for comparison. Evaluated in a new experiment E7 that reuses the E1/E2 instances.

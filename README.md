@@ -10,9 +10,9 @@ operator must decide which video to store on which server. We minimize the **dem
 |---|---|
 | Model | MILP: binary placement `x[f,n]`, continuous assignment `y[r,f,n]`, disk capacity per server ([`docs/model.md`](docs/model.md)) |
 | Class | Mixed-integer linear program, NP-hard (contains 0-1 knapsack) |
-| Exact | Branch and bound with CBC (PuLP) and HiGHS |
+| Exact | Branch and bound with CBC (PuLP) and HiGHS; HiGHS also through a direct numpy model with a warm start (`src/model_highs.py`) |
 | Bounds / duality | LP relaxation: lower bound, integrality gap, **shadow price of each server's disk** (ms saved per extra GB) |
-| Heuristics | Lazy greedy (saving per GB), simulated annealing |
+| Heuristics | Lazy greedy (saving per GB), Greedy+ (best of ratio and unit-cost greedy + local search), simulated annealing |
 | Baselines | Popular-everywhere, local-popular, random |
 
 ## Setup (Windows)
@@ -46,6 +46,7 @@ python -m experiments.e3_sensitivity   :: a single experiment; --quick for a smo
 | `e4_zipf` | How does popularity skew change the value of caching? | `e4_*.csv`, `e4_zipf.pdf` |
 | `e5_robustness` | What if popularity is estimated from a small log, or drifts? | `e5_*.csv`, `e5_robustness.pdf` |
 | `e6_baselines` | How much better than simple rules is the optimized placement? | `e6_*.csv`, `e6_baselines.pdf` |
+| `e7_improvements` | Do Greedy+ and a warm-started MILP fix the weak points found in E1/E2? (reads E1/E2 results; `--workers` sets parallel processes) | `e7_*.csv`, `e7_improvements.pdf` |
 | `example_map` | Placement on the map (paper figure) | `example_map.csv`, `example_map.pdf` |
 | `graphical_abstract` | Graphical abstract | `figures/graphical_abstract.{pdf,png}` |
 
@@ -58,14 +59,14 @@ Setting `EXP_OUT=<folder>` writes outputs elsewhere (used for smoke tests).
 jupyter notebook notebooks/demo.ipynb
 ```
 
-Sliders for disk size, Zipf α, number of servers, extra disk in one city and the method (greedy or MILP with 0.1 %
+Sliders for disk size, Zipf α, number of servers, extra disk in one city and the method (greedy, Greedy+ or MILP with 0.1 %
 gap); the map and the shadow prices update after "Run". Jupyter and ipywidgets are included in `requirements.txt`.
 
 ## Repository layout
 
 ```
 data/processed/cities.csv   real city data (sources: data/SOURCES.md)
-src/                        data generation, MILP/LP model, evaluator + brute force, heuristics, map drawing
+src/                        data generation, MILP/LP model (PuLP and direct HiGHS), evaluator + brute force, heuristics, map drawing
 experiments/                one script per experiment + run_all.py
 tests/                      pytest: MILP == brute force, LP duals == finite differences, heuristic feasibility
 results/, figures/          experiment outputs
